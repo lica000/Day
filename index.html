@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>每日生活養成程式</title>
+<title>DAY · Life RPG</title>
 <style>
 :root{--bg:#f4f1fb;--card:#fffdf8;--ink:#3d3358;--muted:#8a80a8;--pri:#7c5cd6;--pri2:#9b7ff0;--line:#e7def5;--gold:#f2b63c;--red:#ef7d7d;--blue:#5aa9e6;--green:#63c48a;--cream:#fff6e8;--shadow:0 2px 10px rgba(90,70,160,.10)}
 body.dark{--bg:#211c33;--card:#2d2647;--ink:#f0ebff;--muted:#b3a8d4;--pri:#9b7ff0;--pri2:#b79cff;--line:#453b68;--cream:#38304f;--shadow:0 2px 10px rgba(0,0,0,.35)}
@@ -74,6 +74,129 @@ details{margin:6px 0}summary{cursor:pointer;color:var(--pri);font-size:13px}
 textarea{width:100%;min-height:64px}
 input[type=text],input[type=number],input[type=date],input[type=time],input[type=datetime-local],select{width:100%}
 .inline{display:flex;gap:7px}.inline>*{flex:1}.inline>button{flex:none}
+
+/* ============ DAY 2.0 visual layer ============ */
+:root{
+ --bg:#f2eff9;--card:#fff;--ink:#29243a;--muted:#817a96;
+ --pri:#7651c8;--pri2:#a78be8;--line:#e4def0;--gold:#e7ae45;
+ --red:#dc6e7b;--blue:#659ed9;--green:#58ad83;--cream:#f8f5fc;
+ --shadow:0 5px 18px rgba(52,35,91,.07);
+ --rpg-panel:#eee8fa;
+}
+body.dark{
+ --bg:#171522;--card:#242033;--ink:#f3efff;--muted:#aaa1c2;
+ --pri:#a88ae8;--pri2:#c1a9f4;--line:#39334c;--cream:#2c273b;
+ --shadow:0 8px 24px rgba(0,0,0,.22);--rpg-panel:#302943;
+}
+html{scroll-behavior:smooth}
+body{min-height:100vh;background:
+ radial-gradient(ellipse at 12% 0%,rgba(139,105,205,.10),transparent 32rem),
+ var(--bg);letter-spacing:.01em}
+#app{width:min(100% - 28px,1080px);max-width:1080px;margin:0 auto;padding:18px 0 112px}
+h1{font-size:21px;font-weight:850;letter-spacing:.015em;text-align:left}
+h2{font-size:16px;font-weight:800;letter-spacing:.01em}
+h3{font-size:13px;font-weight:750}
+.card{border:1px solid var(--line);border-radius:18px;padding:15px 17px;margin:12px 0;box-shadow:var(--shadow);background:var(--card)}
+button{min-height:36px;border-radius:11px;font-weight:600;transition:transform .12s ease,background .12s ease,border-color .12s ease}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid color-mix(in srgb,var(--pri) 45%,transparent);outline-offset:2px}
+button.pri{background:linear-gradient(135deg,var(--pri),#8c69d7);border-color:transparent;box-shadow:0 3px 8px rgba(118,81,200,.20)}
+button.gold{background:linear-gradient(135deg,#e6ae43,#f1c76b);border-color:transparent}
+button.ghost{color:var(--muted)}
+.tabs{gap:6px;padding:4px;background:var(--cream);border:1px solid var(--line);border-radius:13px;overflow-x:auto;flex-wrap:nowrap}
+.tabs button{white-space:nowrap;flex:none;border:0;background:transparent;padding:7px 12px}
+.tabs button.on{background:var(--pri);color:white;box-shadow:0 2px 7px rgba(90,60,150,.22)}
+#nav{position:fixed;left:50%;right:auto;bottom:12px;transform:translateX(-50%);width:min(calc(100% - 20px),760px);
+ background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(18px);
+ border:1px solid var(--line);border-radius:20px;box-shadow:0 10px 35px rgba(24,16,43,.18);
+ display:flex;z-index:30;padding:5px 7px calc(5px + env(safe-area-inset-bottom));gap:2px}
+#nav button{flex:1;min-width:0;border:0;border-radius:13px;padding:7px 2px 6px;font-size:11px;color:var(--muted);min-height:48px}
+#nav button .ic{display:block;font-size:19px;line-height:1.15;margin-bottom:2px}
+#nav button.on{color:var(--pri);background:var(--rpg-panel);font-weight:800}
+.hero{border:1px solid rgba(150,126,200,.35);border-radius:22px;box-shadow:var(--shadow);
+ background:linear-gradient(130deg,#d9d0f2 0%,#e9e2f8 47%,#f6e9d4 100%)}
+body.dark .hero{background:linear-gradient(130deg,#33294d 0%,#292641 55%,#40344e 100%)}
+.hero-in{align-items:center;gap:12px;padding:14px 16px}
+.bubble{border:1px solid rgba(120,95,160,.16);box-shadow:0 3px 10px rgba(50,35,80,.08);font-weight:600}
+.lvbox{min-width:132px;border:1px solid rgba(120,95,160,.15);box-shadow:0 3px 10px rgba(50,35,80,.06)}
+body.dark .lvbox{background:rgba(25,21,39,.72)}
+.bar{height:9px;background:rgba(130,110,165,.18)}
+.bar>i{background:linear-gradient(90deg,#8a68d5,#c0a1f0)}
+.stat{padding:7px 2px}
+.task{padding:11px 2px;gap:11px}
+.chk{width:25px;height:25px;border-radius:9px}
+.shopitem{border-radius:15px;background:var(--cream);border-color:var(--line)}
+.cal div{border:1px solid var(--line);background:var(--card);min-height:52px}
+.cal div.sel{background:var(--pri);border-color:var(--pri)}
+.town{border-radius:22px}
+dialog{border-radius:20px;border-color:var(--line)}
+#toast{bottom:90px}
+.topbar{gap:9px;margin:2px 0 12px}
+.topbar h1{margin:0;text-align:left}
+.iconbtn{width:39px;height:39px;background:var(--card);border:1px solid var(--line)}
+/* Character redesign */
+.character-banner{position:relative;overflow:hidden;border-radius:24px;padding:18px;
+ background:linear-gradient(135deg,#3b2d5b 0%,#5b4382 55%,#8065a9 100%);color:#fff;
+ border:1px solid rgba(255,255,255,.12);box-shadow:0 10px 28px rgba(53,35,86,.22)}
+.character-banner:before,.character-banner:after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.character-banner:before{width:190px;height:190px;right:-55px;top:-95px;background:rgba(255,255,255,.08)}
+.character-banner:after{width:120px;height:120px;right:90px;bottom:-85px;background:rgba(255,255,255,.06)}
+.character-layout{position:relative;z-index:1;display:grid;grid-template-columns:minmax(130px,190px) 1fr;align-items:center;gap:18px}
+.character-avatar{min-height:190px;display:flex;align-items:flex-end;justify-content:center;padding:6px;
+ background:radial-gradient(ellipse at 50% 80%,rgba(255,255,255,.20),transparent 65%)}
+.character-avatar svg{filter:drop-shadow(0 8px 8px rgba(0,0,0,.2));max-height:190px}
+.character-name{font-size:22px;font-weight:850;line-height:1.2}
+.character-meta{font-size:12px;color:rgba(255,255,255,.75);margin-top:5px}
+.character-xp{margin-top:16px}
+.character-xp .bar{height:11px;background:rgba(255,255,255,.18)}
+.character-xp .bar>i{background:linear-gradient(90deg,#f3cf79,#fff0b8)}
+.character-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0}
+.character-stat{padding:11px 12px;border:1px solid var(--line);border-radius:15px;background:var(--card)}
+.character-stat .v{font-size:19px;font-weight:850;line-height:1.25}
+.character-stat .k{font-size:11px;color:var(--muted);margin-top:3px}
+.attribute-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.attribute-item{padding:10px 11px;border:1px solid var(--line);border-radius:13px;background:var(--cream)}
+.attribute-item .bar{margin-top:7px}
+.equipment-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.equipment-slot{padding:11px 5px;text-align:center;border:1px solid var(--line);border-radius:14px;background:var(--cream);min-width:0}
+.equipment-slot .slot-icon{font-size:22px;display:block;margin-bottom:5px}
+.equipment-slot .slot-name{font-size:11px;color:var(--muted)}
+.equipment-slot b{display:block;font-size:12px;overflow-wrap:anywhere}
+.character-section-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.character-section-title h2{margin:0}
+@media(min-width:760px){
+ #app{padding-top:26px;padding-bottom:105px}
+ .topbar{margin-bottom:16px}
+ .topbar h1{font-size:24px}
+ .card{padding:18px 20px;margin:14px 0}
+ .grid2{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .grid3{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+ .character-banner{padding:24px 30px}
+ .character-layout{grid-template-columns:220px 1fr;gap:30px}
+ .character-avatar{min-height:230px}
+ .character-avatar svg{max-height:230px}
+}
+@media(max-width:520px){
+ #app{width:calc(100% - 22px);padding-top:12px;padding-bottom:104px}
+ .card{padding:13px 14px;margin:10px 0;border-radius:16px}
+ .hero-in{gap:8px;padding:10px}
+ .hero-in>svg{flex:none;max-width:88px}
+ .bubble{font-size:11px;padding:6px 8px}
+ .lvbox{min-width:105px;padding:6px 8px;font-size:12px}
+ .character-layout{grid-template-columns:108px minmax(0,1fr);gap:12px}
+ .character-avatar{min-height:150px;padding:0}
+ .character-avatar svg{max-height:150px;max-width:100%}
+ .character-name{font-size:19px}
+ .character-stats{gap:6px}
+ .character-stat{padding:9px 8px}
+ .character-stat .v{font-size:17px}
+ .equipment-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .attribute-list{grid-template-columns:1fr}
+ #nav{bottom:0;width:100%;border-radius:17px 17px 0 0;border-left:0;border-right:0;border-bottom:0;padding:5px 4px calc(5px + env(safe-area-inset-bottom))}
+ #nav button{min-height:50px}
+ #toast{bottom:76px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -318,7 +441,7 @@ function townSVG(){const house=(x,y,w,c,r)=>`<g><rect x="${x}" y="${y}" width="$
  </svg>`}
 /* ============ 畫面框架 ============ */
 let view={tab:"today",sub:"",calMode:"month",calDate:today(),boardFilter:"全部",boardView:"盒子",statsRange:"week",gachaPool:"服裝",habitDays:28};
-const TABS=[["today","今天","⌂"],["board","佈告欄","▤"],["cal","日曆","▦"],["habits","習慣","✓"],["char","角色","☺"],["town","小鎮","♜"]];
+const TABS=[["today","今天","⌂"],["board","任務","⚔"],["cal","日程","▦"],["habits","習慣","✦"],["char","角色","♙"],["town","冒險","♜"]];
 function render(){document.body.classList.toggle("dark",S.settings.theme==="dark");
  document.getElementById("nav").innerHTML=TABS.map(([k,n,i])=>`<button class="${view.tab===k?"on":""}" onclick="go('${k}')"><span class="ic">${i}</span>${n}</button>`).join("");
  const el=document.getElementById("app");
@@ -715,7 +838,7 @@ function tutorialHTML(){const step=S.tutorialStep;
  ["設定獎勵","給自己上架一個真實獎勵並定價，之後用金幣在小攤販兌換。","reward","獎勵名稱"],
  ["換你的冒險者上場","規劃完成。角色教學：接委託 → 完成領金幣 → 食堂吃飯 → 旅館睡覺 → 擲骰冒險。","",""]];
  const[sTitle,sDesc,field,ph]=steps[Math.min(step,5)];
- return `<div style="padding-top:26px"><h1>每日生活養成程式</h1>
+ return `<div style="padding-top:26px"><h1>DAY · 生活冒險</h1>
  <div class="muted" style="text-align:center">玩家教學 ${Math.min(step+1,6)} / 6</div>
  <div class="card" style="margin-top:16px"><h2>${sTitle}</h2><p class="small">${sDesc}</p>
  ${field?`<input type="text" id="tutIn" placeholder="${ph}">`:""}
@@ -1183,6 +1306,79 @@ document.getElementById("importFile").addEventListener("change",ev=>{
    S=p.state;save();location.reload()}
   catch(e){toast("匯入失敗："+e.message)}});
  ev.target.value=""});
+
+function charHTML(){const lp=levelProg(S.exp);
+ const sub=view.sub||"overview";
+ const nav=`<div class="tabs">${[["overview","角色總覽"],["main","主線"],["pets","寵物"],["stats","統計"],["ach","成就"],["bag","背包"]].map(([k,n])=>`<button class="${sub===k?"on":""}" onclick="view.sub='${k}';render()">${n}</button>`).join("")}</div>`;
+ if(sub==="main")return topbar("主線任務")+nav+mainHTML();
+ if(sub==="pets")return topbar("我的寵物")+nav+petsHTML();
+ if(sub==="stats")return topbar("角色統計")+nav+statsHTML();
+ if(sub==="ach")return topbar("成就圖鑑")+nav+achHTML();
+ if(sub==="bag")return topbar("冒險背包")+nav+bagHTML();
+ const eqSlots=[["武器","⚔"],["鞋","🥾"],["背包","🎒"],["飾品","💎"],["廚具","🍳"]];
+ const attrColors=["#d77b82","#6c9dd8","#a17bd6","#d6a34f","#62a987"];
+ const petCount=S.pets.length;
+ return topbar("角色")+nav+
+ `<section class="character-banner">
+   <div class="character-layout">
+    <div class="character-avatar">${charSVG(190)}</div>
+    <div>
+     <div class="character-name">${esc(S.profile.name)}</div>
+     <div class="character-meta">冒險者 · Lv.${lp.lv} · 已累積 ${S.exp} EXP</div>
+     <div class="character-xp">
+      <div class="row" style="justify-content:space-between;font-size:12px;color:rgba(255,255,255,.85)"><b>成長進度</b><span>${lp.cur} / ${lp.need} EXP</span></div>
+      <div class="bar" style="margin:7px 0 5px"><i style="width:${Math.min(100,Math.round(lp.cur/lp.need*100))}%"></i></div>
+      <div style="font-size:11px;color:rgba(255,255,255,.72)">距離下一個等級還有 ${Math.max(0,lp.need-lp.cur)} EXP</div>
+     </div>
+     <div class="row" style="gap:8px;margin-top:14px;flex-wrap:wrap">
+      <span style="background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.15);border-radius:99px;padding:5px 10px;font-size:12px">🪙 ${S.coins} 金幣</span>
+      <button class="sm" style="background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.2);color:white" onclick="act('appearance')">✎ 編輯外觀</button>
+     </div>
+    </div>
+   </div>
+  </section>
+ <div class="character-stats">
+  <div class="character-stat"><div class="v">${attrLv("體魄")}</div><div class="k">體魄等級</div></div>
+  <div class="character-stat"><div class="v">${attrLv("專注")}</div><div class="k">專注等級</div></div>
+  <div class="character-stat"><div class="v">${petCount}</div><div class="k">夥伴數量</div></div>
+ </div>
+ <div class="card">
+  <div class="character-section-title"><h2>角色狀態</h2><span class="muted">冒險者日常</span></div>
+  ${statusCard()}
+  <div class="muted" style="margin-top:5px">狀態可以透過生活紀錄與城鎮設施管理。</div>
+ </div>
+ <div class="card">
+  <div class="character-section-title"><h2>能力屬性</h2><span class="muted">五項成長方向</span></div>
+  <div class="row" style="align-items:flex-start;gap:15px;flex-wrap:wrap">
+   <svg width="126" height="126" viewBox="0 0 100 100" aria-label="角色屬性雷達圖">
+    <polygon points="${ATTRS.map((a,i)=>{const ang=-Math.PI/2+i*2*Math.PI/5;return (50+42*Math.cos(ang)).toFixed(1)+","+(50+42*Math.sin(ang)).toFixed(1)}).join(" ")}" fill="none" stroke="var(--line)"/>
+    <polygon points="${ATTRS.map((a,i)=>{const ang=-Math.PI/2+i*2*Math.PI/5;const r=8+Math.min(34,attrLv(a)*4);return (50+r*Math.cos(ang)).toFixed(1)+","+(50+r*Math.sin(ang)).toFixed(1)}).join(" ")}" fill="rgba(124,92,214,.28)" stroke="var(--pri)" stroke-width="1.5"/>
+   </svg>
+   <div class="grow attribute-list">
+    ${ATTRS.map((a,i)=>`<div class="attribute-item"><div class="row"><b class="grow">${a}</b><b>Lv.${attrLv(a)}</b></div><div class="bar"><i style="width:${Math.round(levelProg(S.attrExp[a]||0).cur/levelProg(S.attrExp[a]||0).need*100)}%;background:${attrColors[i]}"></i></div></div>`).join("")}
+   </div>
+  </div>
+  <div class="muted" style="margin-top:12px">屬性會影響冒險、採集、配方與城鎮設施的解鎖條件。</div>
+ </div>
+ <div class="card">
+  <div class="character-section-title"><h2>裝備欄</h2><button class="sm" onclick="go('town','smith')">前往鐵匠鋪 ›</button></div>
+  <div class="equipment-grid">${eqSlots.map(([slot,ic])=>{const id=S.equip.equipped[slot];const e=EQUIP.find(x=>x.id===id);return `<div class="equipment-slot"><span class="slot-icon">${ic}</span><span class="slot-name">${slot}</span><b>${e?esc(e.name):"尚未裝備"}</b>${id&&S.equip.damaged[id]?'<span style="font-size:10px;color:var(--red)">需要修理</span>':""}</div>`}).join("")}</div>
+ </div>
+ <div class="card">
+  <div class="character-section-title"><h2>冒險夥伴</h2><button class="sm" onclick="view.sub='pets';render()">管理夥伴 ›</button></div>
+  ${S.pets.length?`<div class="row" style="flex-wrap:wrap;gap:10px">${S.pets.slice(0,6).map(p=>`<div class="shopitem" style="flex:1;min-width:100px;text-align:center">${petSVG(p.species,54)}<b style="display:block">${esc(p.name)}</b><span class="muted">${p.atHome===false?"外出工作":p.state==="working"?"工作中":"休息中"}</span></div>`).join("")}</div>`:'<div class="muted">還沒有冒險夥伴。可以在城鎮中領養寵物。</div>'}
+  <button style="margin-top:10px" onclick="go('town','shop')">前往商店街</button>
+ </div>
+ <div class="card">
+  <div class="character-section-title"><h2>冒險者房間</h2><button class="sm" onclick="go('town')">前往城鎮 ›</button></div>
+  <div style="background:linear-gradient(180deg,#e8ddf4,#cdb9a2);border:1px solid rgba(110,85,130,.2);border-radius:16px;padding:12px;display:flex;align-items:flex-end;gap:10px;min-height:112px;overflow:hidden">
+   ${charSVG(86)}${S.pets.filter(p=>p.atHome!==false).slice(0,4).map(p=>petSVG(p.species,46)).join("")}
+   <span style="color:#51445f;font-size:12px;margin-left:auto">${S.furniture.length?"家具："+S.furniture.map(esc).join("、"):"房間還沒有家具"}</span>
+  </div>
+  <button style="margin-top:10px" onclick="go('town','gacha')">探索裝飾與收藏</button>
+ </div>`;
+}
+
 /* commTpl 補丁 */
 const _act=act;act=function(name,a,b){if(name==="commTpl"){const c=S.commissions.find(x=>x.id===a);
  if(c){S.templates.push({title:c.title,type:c.type,diff:c.diff,category:c.category,attr:c.attr,tags:c.tags,days:c.days});

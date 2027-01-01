@@ -1,5 +1,18 @@
-# 每日生活養成程式（網站版）
+# DAY · Life RPG
 
-靜態網站，單一 `index.html`，無需建置、無伺服器。資料存在瀏覽器 localStorage，可在設定裡匯出/匯入 JSON 備份。
+DAY 是結合生活管理與 RPG 角色養成的純前端網站。
 
-GitHub Pages：Settings → Pages → Branch 選 `main` / root，網址為 `https://lica000.github.io/Day/`。
+## Day 2.0 改版
+- 手機優先，支援桌面寬螢幕。
+- 更新紫灰色 RPG 視覺、導覽列與卡片系統。
+- 重製角色總覽介面，保留既有角色資料、屬性、經驗、裝備、寵物與遊戲機制。
+- 保留原有任務、日曆、習慣、城鎮、冒險、商店、專注、運動、成就及資料匯入匯出功能。
+
+## 資料相容性
+本次改版刻意保留原本的 `localStorage` key（`daylife-v1`）與狀態資料結構，避免因介面改版而重置既有資料。正式更新前仍建議先從網站設定匯出 JSON 備份。
+
+## 部署
+這是純前端靜態網站，可直接部署至 GitHub Pages。將 `index.html` 放在 Pages 發布來源根目錄即可。
+
+## 注意
+資料目前儲存在使用者瀏覽器的 localStorage；不同瀏覽器或裝置之間不會自動同步。
