@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>每日生活養成程式</title>
+<style>
+:root{--bg:#f4f1fb;--card:#fffdf8;--ink:#3d3358;--muted:#8a80a8;--pri:#7c5cd6;--pri2:#9b7ff0;--line:#e7def5;--gold:#f2b63c;--red:#ef7d7d;--blue:#5aa9e6;--green:#63c48a;--cream:#fff6e8;--shadow:0 2px 10px rgba(90,70,160,.10)}
+body.dark{--bg:#211c33;--card:#2d2647;--ink:#f0ebff;--muted:#b3a8d4;--pri:#9b7ff0;--pri2:#b79cff;--line:#453b68;--cream:#38304f;--shadow:0 2px 10px rgba(0,0,0,.35)}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+#app{max-width:760px;margin:0 auto;padding:10px 14px 86px}
+h1{font-size:18px;text-align:center;margin:4px 0 2px}h2{font-size:15px;margin:0 0 8px}h3{font-size:13px;margin:10px 0 6px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin:10px 0;box-shadow:var(--shadow)}
+.row{display:flex;align-items:center;gap:8px}.grow{flex:1;min-width:0}.muted{color:var(--muted);font-size:12px}.small{font-size:12px}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:7px 12px;cursor:pointer}
+button:active{transform:scale(.98)}button.pri{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:700}
+button.gold{background:var(--gold);border-color:var(--gold);color:#5a3d00;font-weight:700}
+button.ghost{border-color:transparent;background:transparent}button.sm{padding:3px 9px;font-size:12px;border-radius:9px}
+button:disabled{opacity:.45;cursor:default}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 9px;max-width:100%}
+label{display:block;font-size:12px;color:var(--muted);margin:8px 0 3px}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;background:var(--cream);border:1px solid var(--line);font-size:11px;margin-right:4px}
+.pill.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.tabs button{border-radius:99px;padding:5px 13px}.tabs button.on{background:var(--pri);color:#fff;border-color:var(--pri);font-weight:700}
+#nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+#nav button{flex:1;border:0;background:none;border-radius:0;padding:7px 0 6px;font-size:11px;color:var(--muted)}
+#nav button .ic{display:block;font-size:19px;line-height:1.15}
+#nav button.on{color:var(--pri);font-weight:700}
+.hero{border-radius:20px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);background:linear-gradient(180deg,#cfe4fb,#eef6e9 70%,#fdf3df)}
+body.dark .hero{background:linear-gradient(180deg,#2c2a52,#3a3560 70%,#4a4066)}
+.hero-in{display:flex;gap:10px;align-items:flex-end;padding:10px 14px 8px}
+.bubble{background:#fff;color:#3d3358;border-radius:14px;padding:6px 11px;font-size:13px;box-shadow:var(--shadow);position:relative;max-width:230px}
+.lvbox{margin-left:auto;text-align:right;background:rgba(255,255,255,.82);color:#3d3358;border-radius:14px;padding:7px 12px;min-width:128px}
+body.dark .lvbox{background:rgba(30,25,55,.85);color:#f0ebff}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.bar>i{display:block;height:100%;border-radius:99px;background:var(--pri)}
+.segs{display:flex;gap:2px;flex:1}.segs i{flex:1;height:9px;border-radius:3px;background:var(--line)}.segs i.on{background:var(--c,#7c5cd6)}
+.stat{display:flex;align-items:center;gap:8px;padding:4px 0;cursor:pointer}.stat .nm{width:62px;font-size:13px}.stat .vl{width:38px;text-align:right;font-size:12px;color:var(--muted)}
+.task{display:flex;gap:9px;align-items:flex-start;padding:9px 2px;border-bottom:1px solid var(--line)}.task:last-child{border-bottom:0}
+.chk{width:23px;height:23px;border-radius:8px;border:2px solid var(--pri2);background:var(--card);flex:none;padding:0;color:#fff;font-size:14px;line-height:1}
+.chk.done{background:var(--green);border-color:var(--green)}
+.reward{margin-left:auto;text-align:right;font-size:12px;white-space:nowrap}.coin{color:#d9930d;font-weight:700}.xp{color:var(--pri);font-weight:700}
+.diff{display:inline-block;min-width:19px;text-align:center;border-radius:6px;font-size:11px;font-weight:800;padding:0 4px;background:#efe7ff;color:#6a4bc4}
+.diff.S{background:#ffe1e1;color:#c0392b}.diff.A{background:#ffe9d2;color:#c46a00}.diff.B{background:#fff3c9;color:#9a7b00}.diff.D{background:#e2f2e6;color:#2e7d4f}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+@media(max-width:520px){.grid3{grid-template-columns:repeat(2,1fr)}}
+.shopitem{border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--cream)}
+table.habits{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%}
+.hwrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+table.habits th,table.habits td{padding:5px 3px;text-align:center;font-size:11px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.habits th{color:var(--muted);font-weight:600}
+table.habits td.nm,table.habits th.nm{position:sticky;left:0;background:var(--card);text-align:left;font-size:13px;padding-left:10px;min-width:118px;max-width:150px;overflow:hidden;text-overflow:ellipsis;z-index:2;box-shadow:2px 0 4px rgba(90,70,160,.08)}
+.cell{width:21px;height:21px;border-radius:6px;border:1px solid var(--line);background:var(--bg);padding:0;font-size:12px;color:#fff}
+.cell.done{background:var(--pri);border-color:var(--pri)}.cell.skip{background:var(--gold);border-color:var(--gold)}.cell.today{outline:2px solid var(--gold)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}.cal div{min-height:44px;border-radius:10px;padding:3px 5px;font-size:12px;background:var(--cream);cursor:pointer}
+.cal div.out{opacity:.35}.cal div.sel{background:var(--pri);color:#fff}.cal .dot{display:block;width:6px;height:6px;border-radius:99px;background:var(--gold);margin-top:2px}
+.town{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow)}
+.town svg{display:block;width:100%;height:auto}
+.tlabel{position:absolute;transform:translate(-50%,-50%);background:rgba(255,251,240,.95);color:#5a4632;border:1px solid #e5d3ae;border-radius:10px;padding:4px 10px;font-size:12.5px;font-weight:700;box-shadow:0 2px 6px rgba(90,70,40,.25);white-space:nowrap}
+body.dark .tlabel{background:rgba(45,38,71,.95);color:#f0ebff;border-color:#5a4d8a}
+.board{display:grid;grid-template-columns:repeat(11,1fr);gap:2px}
+.tile{aspect-ratio:1;border-radius:6px;font-size:9.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--cream);border:1px solid var(--line);padding:1px;text-align:center;overflow:hidden}
+.tile.here{outline:3px solid var(--pri);font-weight:800}.tile .e{font-size:13px;line-height:1.1}
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);max-width:min(94vw,520px);width:520px;padding:18px;box-shadow:0 12px 40px rgba(40,25,90,.3)}
+dialog::backdrop{background:rgba(40,30,80,.45)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:82px;background:#3d3358;color:#fff;border-radius:99px;padding:8px 18px;font-size:13px;z-index:60;display:none;max-width:92vw;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.kv{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed var(--line);font-size:13px}.kv:last-child{border-bottom:0}
+.notif{padding:8px 2px;border-bottom:1px solid var(--line);font-size:13px}.notif:last-child{border-bottom:0}
+details{margin:6px 0}summary{cursor:pointer;color:var(--pri);font-size:13px}
+.topbar{display:flex;align-items:center;gap:6px}.topbar h1{flex:1}
+.iconbtn{width:36px;height:36px;border-radius:12px;padding:0;font-size:17px;position:relative;flex:none}
+.badge{position:absolute;top:-5px;right:-5px;background:var(--red);color:#fff;font-size:10px;border-radius:99px;min-width:17px;height:17px;line-height:17px;padding:0 4px}
+.big{font-size:26px;font-weight:800;text-align:center}
+textarea{width:100%;min-height:64px}
+input[type=text],input[type=number],input[type=date],input[type=time],input[type=datetime-local],select{width:100%}
+.inline{display:flex;gap:7px}.inline>*{flex:1}.inline>button{flex:none}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav id="nav"></nav>
+<div id="toast"></div>
+<dialog id="dlg"></dialog>
+<input type="file" id="importFile" accept=".json,application/json" style="display:none">
+<script>
+"use strict";
+/* ============ 常數 ============ */
+const LS_KEY="daylife-v1";
+const DIFF={D:[5,5],C:[10,10],B:[18,20],A:[32,35],S:[55,60]};
+const ATTRS=["體魄","專注","創作","知識","生活"];
+const GATHER={釣魚:["小魚","銀鱗魚","金鯉"],採礦:["鐵礦石","銀礦石","秘銀礦"],伐木:["原木","香木","千年木"],採藥:["藥草","靈芝草","月光花"],挖寶:["舊銅幣","寶石碎片","古代金幣"]};
+const TOOLS={釣魚:"釣竿",採礦:"礦鎬",伐木:"斧",採藥:"藥鋤",挖寶:"鏟"};
+const MAPS=[
+["冒險者之里周邊",0,null,["麵粉","木材","寵物點心","雞蛋"]],
+["微風草原",3,"生活",3,["蔬菜","香草","布料","家具碎片"]],
+["湖畔",6,"專注",5,["鮮魚","水晶碎片","釣魚材料","湖鹽"]],
+["森林",9,"體魄",6,["原木","菇類","野果","服裝碎片"]],
+["礦山",13,"體魄",8,["鐵礦石","裝備碎片","寶箱鑰匙","銀礦石"]],
+["河谷",17,"生活",8,["高級食材","配方碎片","釣具材料","河蝦"]],
+["海岸",22,"專注",10,["海鮮","貝殼裝飾","寵物配件碎片","海鹽"]],
+["雪原",27,"體魄",12,["稀有食材","冰晶","保暖服裝碎片","雪蓮"]],
+["沙漠遺跡",33,"知識",12,["古代材料","傳說碎片","裝備圖紙","遺跡陶片"]],
+["星屑高原",40,"任一",15,["星屑","最高階食材","稀有裝飾","寵物外觀碎片"]]];
+const PETS={
+貓:{rare:0,fn:"冒險寶箱率 +5%",col:"#f2a65a"},狗:{rare:0,fn:"打怪金幣 +5%",col:"#c98d5e"},
+兔:{rare:0,fn:"採集稀有率+2、精良率+3（百分點）",col:"#e8b4c8"},倉鼠:{rare:0,fn:"採集/冒險後 10% 額外帶回食材",col:"#e5c07b"},
+鳥:{rare:0,fn:"擲骰所需步數 −5%",col:"#7fb6e8"},蛇:{rare:0,fn:"修理費 −10%",col:"#7fc98a"},
+史萊姆:{rare:1,fn:"料理 20% 不消耗一份食材",col:"#8fd8c8"},石頭:{rare:1,fn:"修理費 −20%",col:"#a8a8b8"},
+"貓的變體":{rare:1,fn:"逾期扣清潔時 50% 免除",col:"#9b7ff0"},貓熊:{rare:1,fn:"睡眠達標經驗 +10%",col:"#666"},
+龍:{rare:1,fn:"打怪戰利品 +10%",col:"#e07a7a"}};
+const EQUIP=[
+{id:"sword1",name:"木劍",slot:"武器",price:80,bonus:5,req:["體魄",1]},{id:"sword2",name:"鐵劍",slot:"武器",price:220,bonus:10,req:["體魄",3]},
+{id:"sword3",name:"鋼劍",slot:"武器",price:520,bonus:15,req:["體魄",5]},{id:"sword4",name:"秘銀劍",slot:"武器",price:1200,bonus:25,req:["體魄",8]},
+{id:"boots",name:"疾風靴",slot:"鞋",price:300,desc:"擲骰步數 −10%"},{id:"pack",name:"冒險者背包",slot:"背包",price:250,desc:"攜帶上限提高"},
+{id:"compass",name:"羅盤",slot:"飾品",price:280,desc:"寶箱機率提高"},{id:"pot",name:"好鍋",slot:"廚具",price:260,desc:"料理食材消耗 −1"}];
+const RECIPES=[
+{name:"家常料理",ing:2,sat:3,price:0},{name:"豐盛大餐",ing:4,sat:4,price:60,req:["知識",3]},{name:"冒險者便當",ing:3,sat:3,price:40}];
+const NPCS=[{id:"guide",name:"嚮導",place:"公會"},{id:"cook",name:"食堂老闆",place:"食堂"},{id:"smith",name:"鐵匠",place:"鐵匠鋪"},{id:"inn",name:"旅館老闆",place:"旅館"},{id:"shop",name:"商店老闆",place:"公會商店"}];
+const GACHA={服裝:["布帽","圍巾","冒險斗篷","星空外套","旅人靴","花冠"],家具:["小木椅","圓桌","書櫃","壁爐","星空地毯","水晶燈"],道具:["寵物點心","食材禮包","修理券","幸運符","寶箱鑰匙","星屑"]};
+const MOVES=[["深蹲","雙腳與肩同寬，屁股往後坐下再站起來，膝蓋朝腳尖方向。"],["伏地挺身","雙手撐地與肩同寬，身體成一直線，彎手肘下降再推起；太難可跪姿。"],["橋式","躺著屈膝踩地，把屁股抬高到肩、髖、膝成一直線，停一秒再放下。"],["弓箭步","一腳往前跨，兩膝彎曲下沉，前膝不超過腳尖，再站回來換邊。"],["平板支撐","手肘撐地、身體成一直線，收緊肚子不要塌腰，撐住計時。"],["開合跳","跳起同時雙手往上拍、雙腳打開，落地再跳回併攏。"],["靠牆深蹲","背貼牆往下滑到大腿接近水平，停住計時。"],["抬腿","躺著雙腿伸直慢慢抬高再放下，腰不要離地。"]];
+const ACH=[["first", "初次交委託",s=>s.stats.commDone>=1],["c10","完成 10 張委託",s=>s.stats.commDone>=10],["c50","完成 50 張委託",s=>s.stats.commDone>=50],["c200","完成 200 張委託",s=>s.stats.commDone>=200],["lv5","達到 Lv.5",s=>levelOf(s.exp)>=5],["lv10","達到 Lv.10",s=>levelOf(s.exp)>=10],["focus10","採集 10 次",s=>s.stats.gather>=10],["hunt10","討伐 10 次",s=>s.stats.hunts>=10],["lap1","冒險繞完一圈",s=>s.maps.some(m=>m.laps>=1)],["pet1","擁有第一隻寵物",s=>s.pets.length>=1],["faint1","倒下過一次",s=>s.faints>=1],["rich","持有 1000 金幣",s=>s.coins>=1000]];
+/* ============ 狀態 ============ */
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function defaultState(){return{
+ v:1,createdAt:Date.now(),tutorialStep:0,tutorialDone:false,
+ settings:{theme:"light",boundary:"05:00",weekStart:0,todayCount:6,nearDays:3,waterGoal:2000,sleepStart:"23:00",sleepEnd:"07:00",sleepHours:7,
+  quietOn:true,quietStart:"23:00",quietEnd:"08:00",notify:{due:1,habit:1,sleep:1,water:1,status:1,dice:1,npc:1}},
+ profile:{name:"冒險者",hair:"#8a5a3b",skin:"#ffd9b8",cloth:"#7c5cd6",future:""},
+ coins:120,exp:0,attrExp:{},satiety:7,cleanliness:5,faints:0,
+ mainQuests:[],commissions:[],events:[],habits:[],habitLog:{},templates:[],
+ categories:["First","Steady","Quick","Someday"],
+ daily:{},ledger:[],records:[],
+ inv:{dry:0,meal:0,ing:0,mat:{},snack:0},equip:{owned:[],equipped:{},damaged:{}},
+ tools:{},recipesOwned:["家常料理"],clothes:[],furniture:[],
+ pets:[],petFrag:0,petPresets:{},gacha:{},npc:{aff:{},date:"",list:[]},
+ stepsLeft:0,dice:0,curMap:0,maps:MAPS.map(()=>({pos:0,laps:0})),advLog:[],
+ focusCarry:0,focusSession:null,achGot:[],achCustom:[],rewards:[],redeemed:[],
+ innDates:{},innReserved:"",longLeave:null,lastSettled:"",summaries:[],buff:"",buffDate:""
+}}
+let S;
+try{S=JSON.parse(localStorage.getItem(LS_KEY))||defaultState()}catch(e){S=defaultState()}
+if(!S.v)S=defaultState();
+function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(S))}catch(e){toast("儲存失敗：空間不足")}}
+/* ============ 日期 ============ */
+const pad=n=>String(n).padStart(2,"0");
+function dstr(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function parseD(s){const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)}
+function addDays(s,n){const d=parseD(s);d.setDate(d.getDate()+n);return dstr(d)}
+function gameToday(now){now=now||new Date();const[hh,mm]=S.settings.boundary.split(":").map(Number);
+ const d=new Date(now);if(now.getHours()<hh||(now.getHours()===hh&&now.getMinutes()<mm))d.setDate(d.getDate()-1);return dstr(d)}
+function today(){return gameToday()}
+function fmtD(s){if(!s)return"無期限";const d=parseD(s);return (d.getMonth()+1)+"/"+d.getDate()+"（"+"日一二三四五六"[d.getDay()]+"）"}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+/* ============ 等級/精力 ============ */
+function expNeed(lv){return Math.round(60*Math.pow(lv,1.55))}
+function levelOf(exp){let lv=1,acc=0;while(exp>=acc+expNeed(lv)){acc+=expNeed(lv);lv++;if(lv>99)break}return lv}
+function levelProg(exp){let lv=1,acc=0;while(exp>=acc+expNeed(lv)){acc+=expNeed(lv);lv++}return{lv,cur:exp-acc,need:expNeed(lv)}}
+function attrLv(a){return levelOf(S.attrExp[a]||0)}
+function dayRec(date){date=date||today();if(!S.daily[date])S.daily[date]={water:0,waterReward:0,sleep:null,sleepReward:0,exercise:0,gained:0,cleanBonus:0,overdueBonus:0,commDone:0,coinsIn:0,coinsOut:0};return S.daily[date]}
+function energyOf(date){const r=dayRec(date);let pts=1; // 未記錄睡眠暫估 1
+ if(r.sleep)pts=r.sleep.pts;else if(date!==today())pts=0;
+ if(r.exercise>0)pts+=1;if(r.water>=S.settings.waterGoal)pts+=1;
+ const cap=S.satiety>=5?5:Math.max(0,S.satiety);return Math.max(0,Math.min(5,pts,cap))}
+function expRate(){return .5+.1*energyOf()}
+function innToday(){return !!S.innDates[today()]}
+function gainsPaused(){return innToday()||!!S.longLeave}
+function ledger(kind,coins,exp,note){S.ledger.unshift({id:uid(),t:Date.now(),date:today(),kind,coins,exp,note});if(S.ledger.length>800)S.ledger.length=800}
+function gain(coins,exp,note,attr,opts){opts=opts||{};
+ if(gainsPaused()&&!opts.force){return{coins:0,exp:0,paused:true}}
+ let e=Math.round(exp*expRate()*(S.buff==="exp"&&S.buffDate===today()?1.1:1));
+ S.coins+=coins;S.exp=Math.max(0,S.exp+e);
+ if(attr&&ATTRS.includes(attr))S.attrExp[attr]=(S.attrExp[attr]||0)+e;
+ const r=dayRec();r.gained=1;if(coins>0)r.coinsIn+=coins;
+ ledger(note,coins,e,note);checkAch();return{coins,exp:e}}
+function spend(coins,note){if(S.coins<coins){toast("金幣不足（需要 "+coins+"）");return false}
+ S.coins-=coins;dayRec().coinsOut+=coins;ledger(note,-coins,0,note);return true}
+function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(()=>t.style.display="none",3200)}
+function checkAch(){ACH.forEach(([id,name,fn])=>{if(!S.achGot.includes(id)&&fn(S)){S.achGot.push(id);toast("成就解鎖："+name)}})}
+S.stats=S.stats||{commDone:0,gather:0,hunts:0,focusMin:0,steps:0,rolls:0,sleepOk:0,waterOk:0};
+/* ============ 結算 ============ */
+function overdueList(date){date=date||today();return S.commissions.filter(c=>c.status==="active"&&c.due&&c.due<date&&c.type!=="每日"&&!isDoneOn(c,date))}
+function settleDay(date){ // 結算 date 這一天（已結束）
+ const sum={date,notes:[]};const inn=S.innDates[date];const leave=S.longLeave&&S.longLeave.from<=date&&(!S.longLeave.to||S.longLeave.to>=date);
+ if(!inn&&!leave){
+  S.satiety-=1;sum.notes.push("飽食 −1（剩 "+Math.max(0,S.satiety)+" 格）");
+  // 清潔
+  const wd=parseD(date).getDay();let cleanDrop=0;
+  const cleaning=S.habits.filter(h=>h.cleaning&&h.days.includes(wd));
+  if(cleaning.length&&cleaning.some(h=>!(S.habitLog[h.id]||{})[date]))cleanDrop+=1;
+  const od=overdueList(addDays(date,1));
+  const oldest=od.reduce((m,c)=>Math.max(m,(parseD(addDays(date,1))-parseD(c.due))/864e5),0);
+  let odDrop=0;
+  if(od.length>=5||oldest>=7){odDrop=1;
+   const variant=S.pets.find(p=>p.species==="貓的變體"&&p.worked&&p.worked[date]&&p.state==="working");
+   if(variant&&Math.random()<.5){odDrop=0;sum.notes.push("貓的變體幫忙擋下逾期清潔扣格")}}
+  cleanDrop+=odDrop;
+  if(cleanDrop>0){S.cleanliness=Math.max(0,S.cleanliness-Math.min(2,cleanDrop));sum.notes.push("清潔 −"+Math.min(2,cleanDrop))}
+  // 寵物消耗
+  S.pets.forEach(p=>{if(p.worked&&p.worked[date]&&p.atHome!==false){
+    p.workProgress=(p.workProgress||0)+1;const need=PETS[p.species].rare?3:2;
+    if(p.workProgress>=need){p.workProgress=0;p.satiety-=1;
+     if(p.satiety<=0){p.satiety=0;p.atHome=false;p.state="resting";p.affection=Math.max(0,p.affection-10);sum.notes.push(p.name+" 餓到去食堂打工了")}}}});
+  if(S.satiety<=0){faint(sum)}
+ }else sum.notes.push(inn?"旅館住宿日，狀態不下降":"長假期間，狀態不下降");
+ const r=S.daily[date];if(r)sum.notes.push("完成委託 "+(r.commDone||0)+" 張，收入 "+(r.coinsIn||0)+" 金幣，支出 "+(r.coinsOut||0)+" 金幣");
+ S.summaries.unshift(sum);if(S.summaries.length>60)S.summaries.length=60;
+ return sum}
+function faint(sum){const loss=Math.round(Math.max(0,S.coins)*.3);S.coins-=loss;
+ const lv=levelOf(S.exp);let acc=0;for(let i=1;i<lv-1;i++)acc+=expNeed(i);S.exp=lv<=1?0:acc;
+ const eq=Object.values(S.equip.equipped).filter(id=>id&&!S.equip.damaged[id]);
+ let dmg="";if(eq.length){const id=eq[Math.floor(Math.random()*eq.length)];S.equip.damaged[id]=1;dmg="，"+(EQUIP.find(e=>e.id===id)||{}).name+" 損壞"}
+ S.satiety=3;S.faints++;ledger("倒下懲罰",-loss,0,"倒下");
+ (sum?sum.notes:[]).push("倒下了！失去 "+loss+" 金幣、掉 1 級"+dmg+"，在旅館復活（飽食 3 格）");
+ checkAch()}
+function runSettlement(){const t=today();
+ if(!S.lastSettled){S.lastSettled=t;save();return}
+ let d=S.lastSettled;let guard=0;
+ while(d<t&&guard++<60){settleDay(d);d=addDays(d,1)}
+ S.lastSettled=t;
+ if(S.innReserved&&S.innReserved<=t){S.innDates[S.innReserved]=1;S.innReserved=""}
+ save()}
+/* ============ 委託邏輯 ============ */
+function isDoneOn(c,date){return c.doneDates&&c.doneDates.includes(date)}
+function commVisible(c,date){date=date||today();
+ if(c.status!=="active")return false;
+ if(c.type==="每日")return true;
+ if(c.type==="週期"){if(c.skips&&c.skips.includes(date))return false;
+   if(c.due&&c.due<date&&!isDoneOn(c,c.due))return true; // 逾期保留
+   return c.days&&c.days.includes(parseD(date).getDay())}
+ if(c.type==="計次")return true;
+ return !c.doneDates||!c.doneDates.length}
+function commDoneToday(c){if(c.type==="計次")return (c.counts&&c.counts[today()])||0;return isDoneOn(c,today())}
+function completeComm(c){const t=today();
+ if(c.type!=="計次"&&isDoneOn(c,t)){ // 撤銷
+   c.doneDates=c.doneDates.filter(d=>d!==t);
+   const last=S.ledger.find(l=>l.note==="委託："+c.title&&l.date===t);
+   if(last){S.coins-=last.coins;S.exp=Math.max(0,S.exp-last.exp);if(c.attr)S.attrExp[c.attr]=Math.max(0,(S.attrExp[c.attr]||0)-last.exp);
+     S.ledger=S.ledger.filter(l=>l!==last);dayRec().commDone=Math.max(0,dayRec().commDone-1);S.stats.commDone=Math.max(0,S.stats.commDone-1)}
+   save();render();return}
+ if(gainsPaused()&&!confirm("現在是"+(innToday()?"旅館住宿":"長假")+"期間，完成只記錄、不發獎勵。確定？"))return;
+ const beforeOd=overdueList(t).length;
+ const wasOverdue=c.due&&c.due<t;const odDays=wasOverdue?Math.round((parseD(t)-parseD(c.due))/864e5):0;
+ let[coins,exp]=DIFF[c.diff||"C"];
+ if(c.type==="計次"){c.counts=c.counts||{};const n=c.counts[t]||0;
+   const rate=n===0?1:n===1?.5:n===2?.25:0;
+   coins=rate?Math.max(1,Math.round(coins*rate)):1;exp=rate?Math.max(1,Math.round(exp*rate)):1;
+   c.counts[t]=n+1}
+ c.doneDates=c.doneDates||[];if(c.type!=="計次")c.doneDates.push(t);
+ if(c.type==="週期"&&c.due&&c.due<=t){ // 推到下一個排程日
+   let d=addDays(t,1);let g=0;while(g++<14&&!(c.days||[]).includes(parseD(d).getDay()))d=addDays(d,1);c.due=d}
+ const g=gain(coins,exp,"委託："+c.title,c.attr);
+ dayRec().commDone++;S.stats.commDone++;
+ // 清潔恢復（對稱條件）
+ const r=dayRec();
+ if(wasOverdue&&!r.overdueBonus){const after=overdueList(t);
+   const noOld=!after.some(x=>(parseD(t)-parseD(x.due))/864e5>=7);
+   if((beforeOd>=5&&after.length<5)||(odDays>=7&&noOld)){S.cleanliness=Math.min(5,S.cleanliness+1);r.overdueBonus=1;toast("清掉逾期，清潔 +1")}}
+ save();render();
+ toast(g.paused?"已記錄完成（休息期間不發獎勵）":"完成！+"+g.coins+" 金幣 +"+g.exp+" 經驗")}
+function skipComm(c){const t=today();c.skips=c.skips||[];
+ // 跳過下一次發生：若今天是排程日跳今天，否則跳下一個排程日
+ let d=t;if(!(c.days||[]).includes(parseD(d).getDay())||isDoneOn(c,t)){d=addDays(t,1);let g=0;while(g++<14&&!(c.days||[]).includes(parseD(d).getDay()))d=addDays(d,1)}
+ c.skips.push(d);if(c.due===d){let n=addDays(d,1),g=0;while(g++<14&&!(c.days||[]).includes(parseD(n).getDay()))n=addDays(n,1);c.due=n}
+ save();render();toast("已跳過 "+fmtD(d)+" 這一次")}
+function taskRow(c){const done=c.type==="計次"?false:!!commDoneToday(c);
+ const cnt=c.type==="計次"?((c.counts&&c.counts[today()])||0):0;
+ const[coins,exp]=DIFF[c.diff||"C"];
+ const od=c.due&&c.due<today()&&c.type!=="每日";
+ return `<div class="task"><button class="chk ${done?"done":""}" onclick="act('comm','${c.id}')" aria-label="完成">${done?"✓":c.type==="計次"?"＋":""}</button>
+ <div class="grow"><div style="${done?"text-decoration:line-through;color:var(--muted)":""}">${esc(c.title)} ${c.mainQuestId?'<span class="pill">主線</span>':""}</div>
+ <div class="muted"><span class="diff ${c.diff||"C"}">${c.diff||"C"}</span> ${c.type}${c.due?" · "+(od?'<b style="color:var(--red)">逾期 '+fmtD(c.due)+"</b>":fmtD(c.due)):" · 無期限"}${c.category?" · "+esc(c.category):""}${c.attr?" · "+c.attr:""}${(c.tags||[]).map(t=>" #"+esc(t)).join("")}${c.subtasks&&c.subtasks.length?" · 子任務 "+c.subtasks.filter(s=>s.done).length+"/"+c.subtasks.length:""}${cnt?" · 今天已做 "+cnt+" 次":""}</div></div>
+ <div class="reward"><span class="coin">● ${coins}</span><br><span class="xp">★ ${exp}</span></div>
+ <button class="ghost sm" onclick="act('commEdit','${c.id}')">⋯</button></div>`}
+/* ============ 角色/小鎮 SVG ============ */
+function charSVG(h){const p=S.profile;h=h||120;
+ return `<svg width="${h*0.62}" height="${h}" viewBox="0 0 62 100" aria-label="角色">
+ <ellipse cx="31" cy="96" rx="18" ry="3.5" fill="rgba(90,70,40,.18)"/>
+ <path d="M14 34 Q10 78 18 88 L44 88 Q52 78 48 34 Q46 12 31 10 Q16 12 14 34Z" fill="${p.hair}"/>
+ <rect x="22" y="52" width="7" height="34" rx="3" fill="#5a4a72"/><rect x="34" y="52" width="7" height="34" rx="3" fill="#5a4a72"/>
+ <rect x="20" y="84" width="10" height="6" rx="3" fill="#7a5a3b"/><rect x="33" y="84" width="10" height="6" rx="3" fill="#7a5a3b"/>
+ <path d="M19 40 Q31 34 43 40 L46 62 Q31 68 16 62Z" fill="${p.cloth}"/>
+ <rect x="27" y="40" width="8" height="22" rx="3" fill="#fff6e8"/>
+ <circle cx="31" cy="30" r="15" fill="${p.skin}"/>
+ <path d="M16 30 Q15 12 31 12 Q47 12 46 30 Q40 19 31 20 Q22 19 16 30Z" fill="${p.hair}"/>
+ <circle cx="25.5" cy="31" r="2.1" fill="#3d3358"/><circle cx="36.5" cy="31" r="2.1" fill="#3d3358"/>
+ <circle cx="21" cy="36" r="3" fill="#f6b8c1" opacity=".8"/><circle cx="41" cy="36" r="3" fill="#f6b8c1" opacity=".8"/>
+ <path d="M28 37 Q31 39.5 34 37" stroke="#b5654d" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+ ${S.clothes.length?'<circle cx="31" cy="47" r="3" fill="#f2b63c"/>':""}</svg>`}
+function petSVG(species,h){const c=(PETS[species]||{}).col||"#ccc";h=h||54;
+ const ear=species==="兔"?`<ellipse cx="20" cy="10" rx="4" ry="10" fill="${c}"/><ellipse cx="34" cy="10" rx="4" ry="10" fill="${c}"/>`
+  :species==="龍"?`<path d="M8 26 L2 12 L16 20Z" fill="${c}"/><path d="M46 26 L52 12 L38 20Z" fill="${c}"/>`
+  :species==="石頭"?"":`<path d="M13 20 L16 8 L24 16Z" fill="${c}"/><path d="M41 20 L38 8 L30 16Z" fill="${c}"/>`;
+ const body=species==="史萊姆"?`<path d="M8 44 Q8 18 27 18 Q46 18 46 44 Q27 50 8 44Z" fill="${c}" opacity=".85"/>`
+  :species==="石頭"?`<path d="M10 44 L14 22 L30 14 L44 24 L42 44Z" fill="${c}"/>`
+  :species==="蛇"?`<path d="M10 44 Q27 30 44 44 Q27 50 10 44Z" fill="${c}"/><circle cx="40" cy="30" r="8" fill="${c}"/>`
+  :`<ellipse cx="27" cy="34" rx="19" ry="15" fill="${c}"/>`;
+ return `<svg width="${h}" height="${h}" viewBox="0 0 54 54">${ear}${body}
+ <circle cx="21" cy="32" r="2.2" fill="#3d3358"/><circle cx="33" cy="32" r="2.2" fill="#3d3358"/>
+ <path d="M24 38 Q27 40 30 38" stroke="#3d3358" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+ <circle cx="15" cy="37" r="3" fill="#f6b8c1" opacity=".8"/><circle cx="39" cy="37" r="3" fill="#f6b8c1" opacity=".8"/></svg>`}
+function townSVG(){const house=(x,y,w,c,r)=>`<g><rect x="${x}" y="${y}" width="${w}" height="${w*.72}" rx="3" fill="#fdf3df" stroke="#d9c49a"/>
+ <path d="M${x-3} ${y+2} L${x+w/2} ${y-w*.42} L${x+w+3} ${y+2}Z" fill="${r}"/><rect x="${x+w*.38}" y="${y+w*.34}" width="${w*.24}" height="${w*.38}" rx="2" fill="#8a5a3b"/>
+ <rect x="${x+w*.12}" y="${y+w*.18}" width="${w*.18}" height="${w*.18}" fill="#bfe0f5"/><rect x="${x+w*.7}" y="${y+w*.18}" width="${w*.18}" height="${w*.18}" fill="#bfe0f5"/></g>`;
+ const tree=(x,y,s)=>`<g><rect x="${x-2}" y="${y}" width="4" height="${10*s}" fill="#8a5a3b"/><circle cx="${x}" cy="${y-6*s}" r="${11*s}" fill="#7fb069"/><circle cx="${x-8*s}" cy="${y}" r="${8*s}" fill="#95c47e"/><circle cx="${x+8*s}" cy="${y}" r="${8*s}" fill="#6da35c"/></g>`;
+ return `<svg viewBox="0 0 400 300" role="img" aria-label="冒險者之里">
+ <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe0f5"/><stop offset="1" stop-color="#eef6e9"/></linearGradient></defs>
+ <rect width="400" height="300" fill="url(#sky)"/>
+ <path d="M0 92 Q90 40 180 78 Q280 30 400 84 L400 300 L0 300Z" fill="#a8cf8f"/>
+ <path d="M0 150 Q200 110 400 150 L400 300 L0 300Z" fill="#95c47e"/>
+ <path d="M185 300 Q195 220 200 168 Q205 220 218 300Z" fill="#e8d9b0"/>
+ <ellipse cx="200" cy="196" rx="52" ry="17" fill="#e8d9b0"/><ellipse cx="200" cy="193" rx="24" ry="9" fill="#a8d8f0"/>
+ <path d="M200 168 q-4 12 0 20 q4-8 0-20" fill="#7fb6e8"/>
+ ${house(160,58,80,"#fdf3df","#7c5cd6")}${house(52,96,58,"","#c46a5a")}${house(292,96,58,"","#5a8ac4")}
+ ${house(38,186,56,"","#d9930d")}${house(306,186,56,"","#63a87a")}${house(150,226,44,"","#b5658f")}${house(216,226,44,"","#8a6ac4")}
+ ${tree(28,150,1)}${tree(372,150,1.1)}${tree(120,120,.8)}${tree(282,124,.8)}${tree(96,262,.9)}${tree(312,266,.9)}${tree(200,120,.7)}
+ <circle cx="70" cy="40" r="15" fill="#fff" opacity=".9"/><circle cx="88" cy="44" r="11" fill="#fff" opacity=".9"/>
+ <circle cx="330" cy="34" r="13" fill="#fff" opacity=".9"/><circle cx="346" cy="38" r="10" fill="#fff" opacity=".9"/>
+ </svg>`}
+/* ============ 畫面框架 ============ */
+let view={tab:"today",sub:"",calMode:"month",calDate:today(),boardFilter:"全部",boardView:"盒子",statsRange:"week",gachaPool:"服裝",habitDays:28};
+const TABS=[["today","今天","⌂"],["board","佈告欄","▤"],["cal","日曆","▦"],["habits","習慣","✓"],["char","角色","☺"],["town","小鎮","♜"]];
+function render(){document.body.classList.toggle("dark",S.settings.theme==="dark");
+ document.getElementById("nav").innerHTML=TABS.map(([k,n,i])=>`<button class="${view.tab===k?"on":""}" onclick="go('${k}')"><span class="ic">${i}</span>${n}</button>`).join("");
+ const el=document.getElementById("app");
+ if(S.tutorialStep<7&&!S.tutorialDone){el.innerHTML=tutorialHTML();return}
+ el.innerHTML=({today:todayHTML,board:boardHTML,cal:calHTML,habits:habitsHTML,char:charHTML,town:townHTML}[view.tab]||todayHTML)();
+ if(view.tab==="habits"){const w=document.querySelector(".hwrap");if(w)w.scrollLeft=w.scrollWidth}
+ if(view.tab==="town"&&view.sub==="focus")tickFocus()}
+function go(tab,sub){view.tab=tab;view.sub=sub||"";render();window.scrollTo(0,0)}
+function topbar(title,extra){const n=notifications();const quiet=inQuiet();
+ return `<div class="topbar"><button class="iconbtn" onclick="act('settings')" aria-label="設定">⚙</button><h1>${title}</h1>
+ <button class="iconbtn" onclick="act('notif')" aria-label="通知">🔔${n.length&&!quiet?`<span class="badge">${n.length}</span>`:""}</button>
+ <button class="iconbtn" onclick="act('theme')" aria-label="深淺色">${S.settings.theme==="dark"?"☀":"☾"}</button>${extra||""}</div>`}
+function segsHTML(v,max,color){let h='<span class="segs" style="--c:'+color+'">';for(let i=0;i<max;i++)h+=`<i class="${i<v?"on":""}"></i>`;return h+"</span>"}
+function statusCard(){const e=energyOf();
+ return `<div class="card">
+ <div class="stat" onclick="go('town','canteen')"><span class="nm">🍽 飽食</span>${segsHTML(S.satiety,10,"#ef7d7d")}<span class="vl">${S.satiety}/10</span></div>
+ <div class="stat" onclick="go('habits')"><span class="nm">⚡ 精力</span>${segsHTML(e,5,"#5aa9e6")}<span class="vl">${e}/5</span></div>
+ <div class="stat" onclick="go('habits')"><span class="nm">✦ 清潔</span>${segsHTML(S.cleanliness,5,"#63c48a")}<span class="vl">${S.cleanliness}/5</span></div></div>`}
+function dialogue(){if(innToday())return"今天住旅館，好好休息。";
+ if(S.longLeave)return"長假中，先照顧好自己。";
+ if(S.satiety<=2)return"好餓……快去吃點東西。";if(S.satiety<=4)return"肚子有點餓了。";
+ if(energyOf()<=1)return"好累，想睡一下。";if(S.cleanliness<=2)return"有點髒亂，整理一下吧。";
+ return"今天也加油吧！"}
+/* ============ 今天 ============ */
+function todayLists(){const t=today();
+ const act=S.commissions.filter(c=>commVisible(c,t)&&!commDoneToday(c));
+ const score=c=>{let s=0;if(c.due&&c.due<t)s+=1000+(parseD(t)-parseD(c.due))/864e5*10;
+   else if(c.due===t)s+=500;else if(c.due&&c.due<=addDays(t,S.settings.nearDays))s+=200;
+   if(c.urgent)s+=60;if(c.important)s+=40;s+="SABCD".indexOf(c.diff||"C")*-2;return s};
+ const sorted=[...act].sort((a,b)=>score(b)-score(a));
+ const pri=sorted.filter(c=>(c.due&&c.due<=addDays(t,S.settings.nearDays))||c.urgent||c.important).slice(0,S.settings.todayCount);
+ const rest=sorted.filter(c=>!pri.includes(c));
+ const done=S.commissions.filter(c=>commVisible(c,t)&&commDoneToday(c));
+ return{pri,rest,done}}
+function todayHTML(){const t=today();const lp=levelProg(S.exp);const{pri,rest,done}=todayLists();
+ const evs=S.events.filter(e=>e.date===t).sort((a,b)=>(a.time||"").localeCompare(b.time||"")).slice(0,3);
+ const mq=S.mainQuests[0];
+ return topbar("今天")+`<div class="muted" style="text-align:center">${fmtD(t)} · 換日 ${S.settings.boundary}</div>
+ <div class="hero" style="margin-top:8px"><div class="hero-in">${charSVG(104)}
+ <div class="bubble">${dialogue()}</div>
+ <div class="lvbox"><b>Lv.${lp.lv} ${esc(S.profile.name)}</b><br><span class="coin">● ${S.coins}</span>
+ <div class="bar" style="margin:4px 0"><i style="width:${Math.round(lp.cur/lp.need*100)}%"></i></div>
+ <span class="small">EXP ${lp.cur} / ${lp.need}</span></div></div></div>
+ ${statusCard()}
+ ${S.summaries[0]&&S.summaries[0].date===addDays(t,-1)?`<div class="card"><h2>昨日結算</h2>${S.summaries[0].notes.map(n=>`<div class="small">${esc(n)}</div>`).join("")}</div>`:""}
+ <div class="card"><div class="row"><h2 class="grow">今日優先事項</h2><button class="sm pri" onclick="act('commNew')">＋ 快速新增</button></div>
+ ${pri.length?pri.map(taskRow).join(""):'<div class="muted">沒有到期或緊急的委託。</div>'}
+ ${done.map(taskRow).join("")}</div>
+ <div class="card"><h2>其他待辦</h2>${rest.length?rest.map(taskRow).join(""):'<div class="muted">沒有其他待辦。</div>'}</div>
+ <div class="card"><div class="row"><h2 class="grow">接下來的日程</h2><button class="sm ghost" onclick="go('cal')">查看全部 ›</button></div>
+ ${evs.length?evs.map(e=>`<div class="kv"><span>${e.time||"全天"}　${esc(e.title)}</span><span class="muted">${esc(e.place||"")}</span></div>`).join(""):'<div class="muted">今天沒有日程事件。</div>'}</div>
+ ${mq?`<div class="card" onclick="go('char','main')"><h2>★ 主線進度</h2><div class="row"><span class="grow">${esc(mq.title)}</span><span class="muted">${esc((mq.chapters[mq.chapters.length-1]||{}).title||"")}</span></div></div>`:""}
+ <div class="card"><h2>今日維持</h2>
+ <div class="kv"><span>💧 喝水 ${dayRec().water} / ${S.settings.waterGoal} ml</span><span><button class="sm" onclick="act('water',100)">+100</button> <button class="sm" onclick="act('water',250)">+250</button></span></div>
+ <div class="kv"><span>🌙 睡眠 ${dayRec().sleep?dayRec().sleep.hours+" 小時":"未記錄"}</span><button class="sm" onclick="act('sleep')">記錄</button></div>
+ <div class="kv"><span>🎲 骰子 ${S.dice} 次（剩餘 ${S.stepsLeft} 步）</span><button class="sm" onclick="go('town','adv')">前往冒險</button></div></div>`}
+/* ============ 佈告欄 ============ */
+function boardHTML(){const filters=["全部","懸賞","每日","週期","計次",...S.categories];
+ let list=S.commissions.filter(c=>c.status==="active");
+ if(view.boardFilter==="全部"){}
+ else if(["懸賞","每日","週期","計次"].includes(view.boardFilter))list=list.filter(c=>c.type===view.boardFilter);
+ else list=list.filter(c=>c.category===view.boardFilter);
+ if(view.boardView==="到期日")list.sort((a,b)=>(a.due||"9999").localeCompare(b.due||"9999"));
+ if(view.boardView==="屬性")list.sort((a,b)=>(a.attr||"").localeCompare(b.attr||""));
+ const paused=S.commissions.filter(c=>c.status==="paused");
+ return topbar("佈告欄",`<button class="iconbtn" onclick="act('commNew')" aria-label="新增">＋</button>`)+
+ `<div class="tabs">${filters.map(f=>`<button class="${view.boardFilter===f?"on":""}" onclick="view.boardFilter='${esc(f)}';render()">${esc(f)}</button>`).join("")}</div>
+ <div class="tabs">${["盒子","四象限","屬性","到期日"].map(v=>`<button class="${view.boardView===v?"on":""}" onclick="view.boardView='${v}';render()">${v}檢視</button>`).join("")}
+ <button onclick="act('templates')">模板</button><button onclick="act('categories')">分類管理</button></div>
+ ${view.boardView==="四象限"?["重要且緊急","重要不緊急","緊急不重要","不重要不緊急"].map((q,i)=>{
+   const items=list.filter(c=>((c.important?0:2)+(c.urgent?0:1))===i);
+   return `<div class="card"><h2>${q}</h2>${items.length?items.map(taskRow).join(""):'<div class="muted">空</div>'}</div>`}).join("")
+  :`<div class="card">${list.length?list.map(taskRow).join(""):'<div class="muted">佈告欄是空的，貼一張委託吧。</div>'}</div>`}
+ ${paused.length?`<div class="card"><h2>暫停中</h2>${paused.map(taskRow).join("")}</div>`:""}
+ <button class="pri" style="width:100%;padding:13px;border-radius:99px" onclick="act('commNew')">＋ 快速新增委託</button>`}
+/* ============ 日曆 ============ */
+function calHTML(){const d=parseD(view.calDate);const modes=[["month","月"],["week","週"],["day","日"],["agenda","議程"]];
+ let body="";
+ if(view.calMode==="month"){const first=new Date(d.getFullYear(),d.getMonth(),1);
+  const start=new Date(first);start.setDate(1-((first.getDay()-S.settings.weekStart+7)%7));
+  let cells="";for(let i=0;i<42;i++){const cur=new Date(start);cur.setDate(start.getDate()+i);const ds=dstr(cur);
+   const has=S.events.some(e=>e.date===ds)||S.commissions.some(c=>c.due===ds&&c.status==="active");
+   cells+=`<div class="${cur.getMonth()!==d.getMonth()?"out":""} ${ds===view.calDate?"sel":""}" onclick="view.calDate='${ds}';render()">${cur.getDate()}${has?'<span class="dot"></span>':""}</div>`}
+  body=`<div class="row"><button class="ghost" onclick="calMove(-1)">‹</button><h2 class="grow" style="text-align:center">${d.getFullYear()}年 ${d.getMonth()+1}月</h2><button class="ghost" onclick="calMove(1)">›</button></div>
+  <div class="cal">${[0,1,2,3,4,5,6].map(i=>`<div style="min-height:0;background:none;text-align:center;cursor:default" class="muted">${"日一二三四五六"[(i+S.settings.weekStart)%7]}</div>`).join("")}${cells}</div>`}
+ else if(view.calMode==="week"){const start=parseD(view.calDate);start.setDate(start.getDate()-((start.getDay()-S.settings.weekStart+7)%7));
+  body=[0,1,2,3,4,5,6].map(i=>{const cur=new Date(start);cur.setDate(start.getDate()+i);const ds=dstr(cur);
+   return `<h3>${fmtD(ds)}${ds===today()?"（今天）":""}</h3>${dayItems(ds)}`}).join("")}
+ else if(view.calMode==="day"){body=`<div class="row"><button class="ghost" onclick="view.calDate=addDays(view.calDate,-1);render()">‹</button><h2 class="grow" style="text-align:center">${fmtD(view.calDate)}</h2><button class="ghost" onclick="view.calDate=addDays(view.calDate,1);render()">›</button></div>${dayItems(view.calDate)}`}
+ else{const days=[...new Set([...S.events.map(e=>e.date),...S.commissions.filter(c=>c.due&&c.status==="active").map(c=>c.due)])].filter(x=>x>=today()).sort().slice(0,30);
+  body=days.length?days.map(ds=>`<h3>${fmtD(ds)}</h3>${dayItems(ds)}`).join(""):'<div class="muted">之後沒有排定的事件或到期委託。</div>'}
+ return topbar("日曆",`<button class="iconbtn" onclick="act('eventNew')" aria-label="新增事件">＋</button>`)+
+ `<div class="tabs" style="justify-content:center">${modes.map(([k,n])=>`<button class="${view.calMode===k?"on":""}" onclick="view.calMode='${k}';render()">${n}</button>`).join("")}</div>
+ <div class="card">${body}</div>
+ ${view.calMode==="month"?`<div class="card"><h2>${fmtD(view.calDate)}</h2>${dayItems(view.calDate)}</div>`:""}`}
+function calMove(n){const d=parseD(view.calDate);d.setMonth(d.getMonth()+n);view.calDate=dstr(d);render()}
+function dayItems(ds){const evs=S.events.filter(e=>e.date===ds).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
+ const cs=S.commissions.filter(c=>c.due===ds&&c.status==="active");
+ if(!evs.length&&!cs.length)return'<div class="muted">沒有事件。</div>';
+ return evs.map(e=>`<div class="kv"><span>● ${e.time||"全天"}　${esc(e.title)} <span class="muted">${esc(e.place||"")}</span></span><button class="sm ghost" onclick="act('eventEdit','${e.id}')">⋯</button></div>`).join("")
+ +cs.map(taskRow).join("")}
+/* ============ 習慣（共用表格） ============ */
+function habitsHTML(){const t=today();const days=[];for(let i=view.habitDays-1;i>=0;i--)days.push(addDays(t,-i));
+ const wd=parseD(t).getDay();
+ const weekStart=addDays(t,-((wd-S.settings.weekStart+7)%7));
+ let sched=0,doneW=0;S.habits.forEach(h=>{for(let i=0;i<7;i++){const ds=addDays(weekStart,i);
+   if(ds<=t&&h.days.includes(parseD(ds).getDay())){sched++;if((S.habitLog[h.id]||{})[ds]==="done")doneW++}}});
+ const pct=sched?Math.round(doneW/sched*100):0;
+ const head=days.map(ds=>{const d=parseD(ds);return `<th>${d.getMonth()+1}/${d.getDate()}<br>${"日一二三四五六"[d.getDay()]}</th>`}).join("");
+ const rows=S.habits.map(h=>{const log=S.habitLog[h.id]||{};
+  const total=Object.values(log).filter(v=>v==="done").length;
+  const cells=days.map(ds=>{const v=log[ds];const schedDay=h.days.includes(parseD(ds).getDay());
+   return `<td><button class="cell ${v==="done"?"done":v==="skip"?"skip":""} ${ds===t?"today":""}" style="${schedDay?"":"opacity:.35"}" onclick="act('habitCell','${h.id}','${ds}')" aria-label="${esc(h.name)} ${ds}">${v==="done"?"✓":v==="skip"?"–":""}</button></td>`}).join("");
+  return `<tr><td class="nm"><button class="chk ${log[t]==="done"?"done":""}" style="width:20px;height:20px;vertical-align:-4px" onclick="act('habitCell','${h.id}','${t}')">${log[t]==="done"?"✓":""}</button>
+   ${esc(h.name)}<div class="muted">${h.target?h.target+" "+esc(h.unit||"")+" · ":""}共 ${total} 次${h.cleaning?" · 清潔":""}</div>
+   <button class="sm ghost" onclick="act('habitEdit','${h.id}')">編輯</button><button class="sm ghost" onclick="act('habitSkip','${h.id}')">跳過今天</button></td>${cells}</tr>`}).join("");
+ return topbar("習慣",`<button class="iconbtn" onclick="act('habitNew')" aria-label="新增習慣">＋</button>`)+
+ `<div class="card"><div class="row"><span class="grow"><b>本週完成率</b></span><b>${pct}%</b><span class="muted">${doneW}/${sched}</span></div>
+ <div class="bar" style="margin-top:6px"><i style="width:${pct}%;background:var(--green)"></i></div></div>
+ <div class="tabs">${[14,28,105].map(n=>`<button class="${view.habitDays===n?"on":""}" onclick="view.habitDays=${n};render()">${n===105?"15 週":n+" 天"}</button>`).join("")}</div>
+ ${S.habits.length?`<div class="hwrap"><table class="habits"><tr><th class="nm">習慣</th>${head}</tr>${rows}</table></div>`
+  :'<div class="card muted">還沒有習慣，新增一個吧。</div>'}
+ <div class="card"><h2>特殊習慣</h2>
+ <div class="kv"><span>💧 喝水 ${dayRec().water}/${S.settings.waterGoal} ml</span><span><button class="sm" onclick="act('water',100)">+100</button> <button class="sm" onclick="act('water',250)">+250</button> <button class="sm" onclick="act('waterCustom')">自訂</button></span></div>
+ <div class="kv"><span>🌙 睡眠 ${dayRec().sleep?dayRec().sleep.hours+" 小時（精力 "+dayRec().sleep.pts+" 點）":"未記錄"}</span><button class="sm" onclick="act('sleep')">記錄睡眠</button></div>
+ <div class="kv"><span>⚔ 運動打怪 ${dayRec().exercise?"今天已討伐":""}</span><button class="sm" onclick="go('town','hunt')">去討伐</button></div>
+ <div class="kv"><span>⛏ 專注採集（零頭 ${S.focusCarry} 分鐘）</span><button class="sm" onclick="go('town','focus')">開始專注</button></div></div>`}
+/* ============ 角色 ============ */
+function charHTML(){const lp=levelProg(S.exp);
+ const sub=view.sub||"overview";
+ const nav=`<div class="tabs">${[["overview","總覽"],["main","主線"],["pets","寵物"],["stats","統計"],["ach","成就"],["bag","背包"]].map(([k,n])=>`<button class="${sub===k?"on":""}" onclick="view.sub='${k}';render()">${n}</button>`).join("")}</div>`;
+ if(sub==="main")return topbar("主線任務")+nav+mainHTML();
+ if(sub==="pets")return topbar("我的寵物")+nav+petsHTML();
+ if(sub==="stats")return topbar("統計")+nav+statsHTML();
+ if(sub==="ach")return topbar("成就")+nav+achHTML();
+ if(sub==="bag")return topbar("背包")+nav+bagHTML();
+ const radar=ATTRS.map((a,i)=>{const ang=-Math.PI/2+i*2*Math.PI/5;const r=8+Math.min(34,attrLv(a)*4);
+   return (50+r*Math.cos(ang)).toFixed(1)+","+(50+r*Math.sin(ang)).toFixed(1)}).join(" ");
+ const eqSlots=["武器","鞋","背包","飾品","廚具"];
+ return topbar("角色")+nav+
+ `<div class="hero"><div class="hero-in">${charSVG(150)}
+ <div class="lvbox"><b style="font-size:17px">Lv.${lp.lv}</b> ${esc(S.profile.name)}<br>
+ <div class="bar" style="margin:5px 0"><i style="width:${Math.round(lp.cur/lp.need*100)}%"></i></div>
+ <span class="small">EXP ${lp.cur}/${lp.need}</span><br><span class="coin">● ${S.coins} 金幣</span><br>
+ <span class="small">倒下 ${S.faints} 次</span></div></div></div>
+ ${statusCard()}
+ <div class="card"><h2>屬性</h2><div class="row">
+ <svg width="130" height="130" viewBox="0 0 100 100"><polygon points="${ATTRS.map((a,i)=>{const ang=-Math.PI/2+i*2*Math.PI/5;return (50+42*Math.cos(ang)).toFixed(1)+","+(50+42*Math.sin(ang)).toFixed(1)}).join(" ")}" fill="none" stroke="var(--line)"/>
+ <polygon points="${radar}" fill="rgba(124,92,214,.35)" stroke="var(--pri)"/></svg>
+ <div class="grow">${ATTRS.map(a=>`<div class="kv"><span>${a}</span><b>Lv.${attrLv(a)}</b></div>`).join("")}</div></div>
+ <div class="muted">門檻：體魄5 進階怪 · 專注5 採集加成 · 知識5 高級配方 · 創作5 裝飾合成 · 生活5 商店/旅館折扣</div></div>
+ <div class="card"><h2>裝備</h2><div class="grid3">${eqSlots.map(slot=>{const id=S.equip.equipped[slot];
+   const e=EQUIP.find(x=>x.id===id);return `<div class="shopitem" style="text-align:center"><div class="muted">${slot}</div><b>${e?esc(e.name):"—"}</b>${id&&S.equip.damaged[id]?'<div class="small" style="color:var(--red)">損壞（效果減半）</div>':""}</div>`}).join("")}</div>
+ <button style="margin-top:8px" onclick="go('town','smith')">去鐵匠鋪</button></div>
+ <div class="card"><h2>寵物</h2>${S.pets.length?S.pets.map(p=>`<div class="kv"><span>${esc(p.name)}（${p.species}）</span><span class="muted">${p.atHome===false?"食堂打工中":p.state==="working"?"工作中":"休息中"} · 飽食 ${p.satiety}/8</span></div>`).join(""):'<div class="muted">還沒有寵物。基本領養 300 金幣。</div>'}
+ <button style="margin-top:8px" onclick="view.sub='pets';render()">管理寵物</button></div>
+ <div class="card"><h2>房間</h2><div style="background:linear-gradient(180deg,#f7e8d0,#e8d0ae);border-radius:14px;padding:12px;display:flex;align-items:flex-end;gap:10px;min-height:110px">
+ ${charSVG(86)}${S.pets.filter(p=>p.atHome!==false).slice(0,4).map(p=>petSVG(p.species,46)).join("")}
+ <span class="muted">${S.furniture.length?"家具："+S.furniture.map(esc).join("、"):"還沒有家具"}</span></div>
+ <button style="margin-top:8px" onclick="act('appearance')">外觀設定</button></div>`}
+function mainHTML(){return (S.mainQuests.length?S.mainQuests.map(mq=>`<div class="card">
+ <div class="row"><h2 class="grow">★ ${esc(mq.title)}</h2><button class="sm" onclick="act('mqEdit','${mq.id}')">編輯</button></div>
+ ${mq.future?`<div class="small muted">未來想像：${esc(mq.future)}</div>`:""}
+ ${mq.chapters.map(ch=>`<div style="border-top:1px dashed var(--line);padding:7px 0">
+  <div class="row"><b class="grow">${esc(ch.title)}</b><span class="pill">${ch.state}</span>
+  <button class="sm" onclick="act('chapterState','${mq.id}','${ch.id}')">狀態</button></div>
+  ${(ch.must||[]).map((g,i)=>`<div class="kv"><span>必達：${esc(g.text)}</span><button class="sm" onclick="act('goalToggle','${mq.id}','${ch.id}',${i})">${g.done?"✓ 已達成":"未達成"}</button></div>`).join("")}
+  ${(ch.ref||[]).map(g=>`<div class="kv"><span class="muted">參考：${esc(g)}</span></div>`).join("")}
+  <button class="sm ghost" onclick="act('goalAdd','${mq.id}','${ch.id}')">＋ 指標</button></div>`).join("")}
+ <button class="sm" onclick="act('chapterAdd','${mq.id}')">＋ 新增章節</button></div>`).join("")
+ :'<div class="card muted">還沒有主線。主線是人生方向，從想像未來的樣子推下來。</div>')
+ +(S.mainQuests.length<2?`<button class="pri" style="width:100%;padding:12px;border-radius:99px" onclick="act('mqNew')">＋ 新增主線（最多 2 條）</button>`:"")}
+function petsHTML(){const working=S.pets.filter(p=>p.state==="working"&&p.atHome!==false);
+ const cost=working.reduce((s,p)=>s+(PETS[p.species].rare?5:7.5),0);
+ return `<div class="card"><h2>工作配置</h2>
+ <div class="tabs">${["採集日","冒險日","戰鬥日","全部休息"].map(n=>`<button onclick="act('petPreset','${n}')">${n}</button>`).join("")}
+ <button onclick="act('petPresetSave')">存目前為自訂</button>${Object.keys(S.petPresets).map(n=>`<button onclick="act('petPresetCustom','${esc(n)}')">${esc(n)}</button>`).join("")}</div>
+ <div class="muted">工作中 ${working.length} 隻，食物成本約 ${cost} 金幣/天。同類效果完整累加、不遞減。</div></div>
+ ${S.pets.map(p=>{const need=PETS[p.species].rare?3:2;return `<div class="card"><div class="row">${petSVG(p.species,58)}
+ <div class="grow"><b>${esc(p.name)}</b> <span class="muted">${p.species}${PETS[p.species].rare?"（稀有）":""}</span>
+ <div class="small">${PETS[p.species].fn}</div>
+ <div class="small">❤ 好感 ${p.affection}/100</div>
+ <div class="row"><span class="small">飽食</span>${segsHTML(p.satiety,8,"#ef7d7d")}<span class="small">${p.satiety}/8</span></div>
+ <div class="muted">消耗進度 ${p.workProgress||0}/${need} 工作日</div></div></div>
+ ${p.atHome===false?`<div class="small" style="color:var(--red)">在食堂打工中，餵食可帶回來。</div>`:""}
+ <div class="row" style="margin-top:7px">
+ <button class="sm ${p.state==="working"?"pri":""}" onclick="act('petWork','${p.id}')" ${p.atHome===false?"disabled":""}>${p.state==="working"?"工作中（點休息）":"休息中（點工作）"}</button>
+ <button class="sm" onclick="act('petFeed','${p.id}','dry')">餵乾糧（${S.inv.dry}）</button>
+ <button class="sm" onclick="act('petFeed','${p.id}','meal')">餵餐點（${S.inv.meal}）</button></div></div>`}).join("")}
+ <div class="card"><h2>領養基本寵物（300 金幣，附 3 份乾糧）</h2>
+ <div class="grid3">${Object.keys(PETS).filter(k=>!PETS[k].rare).map(k=>`<button onclick="act('petAdopt','${k}')">${petSVG(k,44)}<br>${k}</button>`).join("")}</div>
+ <div class="muted" style="margin-top:6px">稀有物種（史萊姆、石頭、貓的變體、貓熊、龍）在抽獎屋寵物池。寵物碎片 ${S.petFrag}（30 換外觀/配件）</div></div>`}
+function bagHTML(){const mats=Object.entries(S.inv.mat).filter(([,n])=>n>0);
+ return `<div class="card"><h2>食物</h2>
+ <div class="kv"><span>乾糧 × ${S.inv.dry}（+1 飽食）</span><button class="sm pri" onclick="act('eat','dry')">吃</button></div>
+ <div class="kv"><span>餐點 × ${S.inv.meal}（+3 飽食）</span><button class="sm pri" onclick="act('eat','meal')">吃</button></div>
+ <div class="kv"><span>食材 × ${S.inv.ing}（不能直接吃）</span><button class="sm" onclick="go('town','canteen')">去料理</button></div>
+ <div class="kv"><span>寵物點心 × ${S.inv.snack}</span></div></div>
+ <div class="card"><h2>材料（可賣）</h2>${mats.length?mats.map(([name,n])=>{const price=name.includes("★3")?30:name.includes("★2")?10:3;
+  return `<div class="kv"><span>${esc(name)} × ${n}</span><button class="sm" onclick="act('sellMat','${esc(name)}')">賣 1（${price} 金幣）</button></div>`}).join(""):'<div class="muted">沒有材料。專注採集、打怪、冒險可取得。</div>'}</div>
+ <div class="card"><h2>收藏</h2><div class="small">服裝：${S.clothes.map(esc).join("、")||"無"}</div>
+ <div class="small">家具：${S.furniture.map(esc).join("、")||"無"}</div>
+ <div class="small">配方：${S.recipesOwned.map(esc).join("、")}</div></div>`}
+function statsHTML(){const range=view.statsRange;const days=range==="week"?7:range==="month"?30:365;
+ const from=addDays(today(),-days+1),pFrom=addDays(from,-days),pTo=addDays(from,-1);
+ const sum=(a,b,f)=>{let s=0;for(let d=a;d<=b;d=addDays(d,1))s+=f(S.daily[d]||{});return s};
+ const rows=[["完成委託",r=>r.commDone||0],["收入金幣",r=>r.coinsIn||0],["支出金幣",r=>r.coinsOut||0],
+  ["喝水 ml",r=>r.water||0],["運動次數",r=>r.exercise||0]];
+ return `<div class="tabs">${[["week","週"],["month","月"],["year","年"]].map(([k,n])=>`<button class="${range===k?"on":""}" onclick="view.statsRange='${k}';render()">${n}</button>`).join("")}</div>
+ <div class="card"><h2>本期 vs 上期</h2>${rows.map(([n,f])=>{const cur=sum(from,today(),f),prev=sum(pFrom,pTo,f);
+  return `<div class="kv"><span>${n}</span><span><b>${cur}</b> <span class="muted">（上期 ${prev}，${cur>=prev?"+":""}${cur-prev}）</span></span></div>`}).join("")}
+ <div class="kv"><span>累計採集</span><b>${S.stats.gather} 次</b></div>
+ <div class="kv"><span>累計專注</span><b>${S.stats.focusMin} 分鐘</b></div>
+ <div class="kv"><span>累計討伐</span><b>${S.stats.hunts} 次</b></div>
+ <div class="kv"><span>累計步數 / 擲骰</span><b>${S.stats.steps} 步 / ${S.stats.rolls} 次</b></div>
+ <div class="kv"><span>倒下</span><b>${S.faints} 次</b></div></div>
+ <div class="card"><h2>流水帳（最近 30 筆）</h2>${S.ledger.slice(0,30).map(l=>`<div class="kv"><span>${esc(l.note)} <span class="muted">${l.date}</span></span><span>${l.coins?`<span class="coin">${l.coins>0?"+":""}${l.coins}</span>`:""} ${l.exp?`<span class="xp">★+${l.exp}</span>`:""}</span></div>`).join("")||'<div class="muted">還沒有紀錄。</div>'}</div>
+ <div class="card"><h2>結算摘要</h2>${S.summaries.slice(0,7).map(s=>`<div class="small"><b>${s.date}</b>：${s.notes.map(esc).join("；")}</div>`).join("")||'<div class="muted">還沒有結算。</div>'}</div>`}
+function achHTML(){return `<div class="card"><h2>系統成就</h2>${ACH.map(([id,name])=>`<div class="kv"><span>${S.achGot.includes(id)?"🏆":"☆"} ${name}</span><span class="muted">${S.achGot.includes(id)?"已解鎖":""}</span></div>`).join("")}</div>
+ <div class="card"><h2>自訂成就</h2>${S.achCustom.map((a,i)=>`<div class="kv"><span>${a.done?"🏆":"☆"} ${esc(a.name)}</span><button class="sm" onclick="act('achCustomToggle',${i})">${a.done?"取消":"達成"}</button></div>`).join("")}
+ <button class="sm" onclick="act('achCustomAdd')">＋ 新增自訂成就</button></div>`}
+/* ============ 小鎮 ============ */
+function npcLine(id){if(S.cleanliness<=2)return"（皺眉）你身上有點味道，先整理一下吧。";
+ const aff=S.npc.aff[id]||0;
+ return {guide:"有問題隨時問我。委託在佈告欄，休息去旅館。",
+ cook:aff>=50?"今天的餐點特別好吃喔。":"餓了就吃，餐點補 3 格飽食。",
+ smith:"武器越好，打怪戰利品越多。",inn:"住一晚 40 金幣，整天好好休息。",
+ shop:"乾糧 15 金幣，食材也有賣。"}[id]||""}
+function townHTML(){const sub=view.sub;
+ if(sub)return facilityHTML(sub);
+ const labels=[["guild","公會",50,26],["shop","商店街",76,40],["canteen","食堂",22,42],["inn","旅館",78,66],["smith","鐵匠鋪",24,70],["gacha","抽獎屋",50,84]];
+ return topbar("冒險者之里")+
+ `<div class="town">${townSVG()}${labels.map(([k,n,x,y])=>`<button class="tlabel" style="left:${x}%;top:${y}%" onclick="go('town','${k}')">${n}</button>`).join("")}</div>
+ <button class="card" style="width:100%;text-align:left;display:flex;align-items:center;gap:10px" onclick="go('town','adv')">
+ <span style="font-size:22px">🎲</span><span class="grow"><b>前往冒險</b><br><span class="muted">第 ${S.curMap+1} 地圖 · ${MAPS[S.curMap][0]} · 骰子 ${S.dice} 次</span></span><span>›</span></button>
+ <div class="grid2">
+ <button class="card" style="text-align:left" onclick="go('town','focus')"><b>⛏ 專注採集</b><br><span class="muted">25 分鐘採集一次</span></button>
+ <button class="card" style="text-align:left" onclick="go('town','hunt')"><b>⚔ 運動打怪</b><br><span class="muted">一份課表一場討伐</span></button></div>`}
+function facHead(title){return `<div class="topbar"><button class="iconbtn" onclick="go('town')">‹</button><h1>${title}</h1><span class="coin">● ${S.coins}</span></div>`}
+function npcCard(id){const npc=NPCS.find(n=>n.id===id);if(!npc)return"";
+ return `<div class="card"><div class="row"><span style="font-size:26px">☺</span><div class="grow"><b>${npc.name}</b>
+ <span class="muted">好感 ${S.npc.aff[id]||0}/100</span><div class="bubble" style="margin-top:4px">${npcLine(id)}</div></div></div></div>`}
+function ensureNpc(){const t=today();if(S.npc.date===t)return;S.npc.date=t;
+ const pool=[["cook","收集 3 份食材","ing",3,25],["smith","討伐 1 次","hunt",1,25],["inn","在目標時段睡覺","sleep",1,20],
+ ["shop","完成 3 張委託","comm",3,30],["guide","清理 1 張逾期委託","overdue",1,35],["cook","喝水達標","water",1,15]];
+ S.npc.list=pool.sort(()=>Math.random()-.5).slice(0,3).map(([npc,title,kind,target,coins])=>({id:uid(),npc,title,kind,target,coins,done:false}));
+ save()}
+function facilityHTML(sub){ensureNpc();
+ if(sub==="guild")return facHead("公會")+npcCard("guide")+
+  `<div class="card"><h2>NPC 委託（每日刷新）</h2>${S.npc.list.map(q=>{const npc=NPCS.find(n=>n.id===q.npc);
+   return `<div class="kv"><span>${esc(q.title)} <span class="muted">— ${npc.name}</span></span>
+   ${q.done?'<span class="muted">已完成</span>':`<button class="sm pri" onclick="act('npcClaim','${q.id}')">交付（${q.coins} 金幣）</button>`}</div>`}).join("")}</div>
+  <button class="pri" style="width:100%;padding:12px;border-radius:99px" onclick="go('board')">去佈告欄</button>`;
+ if(sub==="shop")return facHead("商店街")+npcCard("shop")+`
+  <div class="card"><h2>公會商店</h2><div class="grid2">
+  ${[["dry","乾糧",15,"+1 飽食，可直接吃"],["ing","食材",12,"料理用，不能直接吃"],["snack","寵物點心",10,"寵物好感 +3"]].map(([k,n,p,d])=>
+   `<div class="shopitem"><b>${n}</b><div class="muted">${d}</div><div class="row"><span class="coin">● ${p}</span><button class="sm pri" onclick="act('buy','${k}',${p})">購買</button></div></div>`).join("")}
+  <div class="shopitem"><b>基礎裝飾</b><div class="muted">房間小擺飾</div><div class="row"><span class="coin">● 200</span><button class="sm pri" onclick="act('buyDecor')">購買</button></div></div>
+  </div></div>
+  <div class="card"><h2>小攤販 — 真實獎勵兌換</h2>
+  ${S.rewards.length?S.rewards.map(r=>`<div class="kv"><span>${esc(r.name)} <span class="muted">約 ${Math.max(1,Math.ceil(r.price/78))} 天</span></span>
+   <span><span class="coin">● ${r.price}</span> <button class="sm pri" onclick="act('redeem','${r.id}')">兌換</button>
+   <button class="sm ghost" onclick="act('rewardDel','${r.id}')">刪</button></span></div>`).join(""):'<div class="muted">還沒有設定真實獎勵。</div>'}
+  <button class="sm" style="margin-top:7px" onclick="act('rewardAdd')">＋ 設定獎勵</button>
+  ${S.redeemed.length?`<h3>兌換紀錄</h3>${S.redeemed.slice(0,10).map(r=>`<div class="small">${r.date} ${esc(r.name)}（${r.price} 金幣）</div>`).join("")}`:""}</div>
+  <button class="card" style="width:100%;text-align:left" onclick="go('town','gacha')"><b>🎁 抽獎屋</b><br><span class="muted">服裝 / 家具 / 道具 / 稀有寵物</span></button>`;
+ if(sub==="canteen")return facHead("食堂")+npcCard("cook")+`
+  <div class="card"><h2>餐點（40 金幣，+3 飽食，可囤）</h2>
+  <div class="kv"><span>持有餐點 × ${S.inv.meal}，乾糧 × ${S.inv.dry}，食材 × ${S.inv.ing}</span>
+  <button class="sm pri" onclick="act('buyMeal')">買餐點</button></div>
+  <div class="row"><button class="sm" onclick="act('eat','dry')">吃乾糧</button><button class="sm" onclick="act('eat','meal')">吃餐點</button></div>
+  <h3>餐點加成（三選一，當日）</h3><div class="tabs">
+  ${[["exp","經驗 +10%"],["gather","採集稀有率 +5%"],["hunt","打怪金幣 +10%"]].map(([k,n])=>`<button class="${S.buff===k&&S.buffDate===today()?"on":""}" onclick="act('buff','${k}')">${n}</button>`).join("")}</div></div>
+  <div class="card"><h2>自己料理</h2>${RECIPES.map(r=>{const owned=S.recipesOwned.includes(r.name);
+   return `<div class="kv"><span>${r.name} <span class="muted">食材 ${r.ing} → 餐點（+${r.sat} 飽食）</span></span>
+   ${owned?`<button class="sm pri" onclick="act('cook','${r.name}')">料理</button>`
+    :`<button class="sm" onclick="act('buyRecipe','${r.name}')">學配方 ${r.price} 金幣${r.req?"（"+r.req[0]+" Lv."+r.req[1]+"）":""}</button>`}</div>`}).join("")}</div>
+  ${S.pets.some(p=>p.atHome===false)?`<div class="card"><h2>在食堂打工的寵物</h2>${S.pets.filter(p=>p.atHome===false).map(p=>
+   `<div class="kv"><span>${esc(p.name)}（${p.species}）</span><button class="sm pri" onclick="act('petFeed','${p.id}','dry')">餵乾糧帶回家</button></div>`).join("")}</div>`:""}`;
+ if(sub==="inn"){const r=dayRec();return facHead("旅館")+npcCard("inn")+`
+  <div class="card"><h2>住宿（40 金幣 / 完整遊戲日）</h2>
+  ${innToday()?`<p>今天住宿中：狀態不下降、收益暫停，生活紀錄照常可填。</p><button onclick="act('innCheckout')">提前退房（不退款）</button>`
+   :S.innReserved?`<p>已預約 ${fmtD(S.innReserved)} 住宿。</p><button onclick="act('innCancel')">取消預約（退款）</button>`
+   :`<p class="small">${r.gained?"今天已領過收益，只能預約下一個遊戲日。":"今天尚未領收益，可以開啟今天的住宿。"}</p>
+     <button class="pri" onclick="act('innStay')">${r.gained?"預約明天住宿":"今天住宿"}</button>`}</div>
+  <div class="card"><h2>長假模式</h2>
+  ${S.longLeave?`<p>長假中（${esc(S.longLeave.reason)}，自 ${S.longLeave.from}）。狀態不下降、不發獎勵。</p><button class="pri" onclick="act('leaveEnd')">結束長假</button>`
+   :`<p class="small">生病、旅行、搬家等無法經營生活的期間使用，不收金幣。</p><button onclick="act('leaveStart')">開啟長假</button>`}</div>`}
+ if(sub==="smith")return facHead("鐵匠鋪")+npcCard("smith")+`
+  <div class="card"><h2>裝備（合成/購買）</h2><div class="grid2">${EQUIP.map(e=>{const owned=S.equip.owned.includes(e.id);
+   const equipped=S.equip.equipped[e.slot]===e.id;const reqOk=!e.req||attrLv(e.req[0])>=e.req[1];
+   return `<div class="shopitem"><b>${e.name}</b> <span class="muted">${e.slot}</span>
+   <div class="muted">${e.bonus?"打怪戰利品/金幣 +"+e.bonus+"%":e.desc}${e.req?" · 需"+e.req[0]+" Lv."+e.req[1]:""}</div>
+   ${owned?`<button class="sm ${equipped?"":"pri"}" onclick="act('equip','${e.id}')">${equipped?"裝備中":"裝備"}</button>
+     ${S.equip.damaged[e.id]?`<button class="sm gold" onclick="act('repair','${e.id}')">修理 ${repairCost(e)} 金幣</button>`:""}`
+    :`<div class="row"><span class="coin">● ${e.price}</span><button class="sm pri" onclick="act('buyEquip','${e.id}')" ${reqOk?"":"disabled"}>購買</button></div>`}</div>`}).join("")}</div></div>
+  <div class="card"><h2>採集工具（提高稀有率）</h2>${Object.entries(TOOLS).map(([g,t])=>{const lv=S.tools[g]||0;
+   return `<div class="kv"><span>${t}（${g}）Lv.${lv}</span>${lv<3?`<button class="sm pri" onclick="act('toolUp','${g}')">升級 ${[100,250,500][lv]} 金幣</button>`:'<span class="muted">滿級</span>'}</div>`}).join("")}</div>`;
+ if(sub==="gacha")return gachaHTML();
+ if(sub==="adv")return advHTML();
+ if(sub==="focus")return focusHTML();
+ if(sub==="hunt")return huntHTML();
+ return facHead("小鎮")}
+function repairCost(e){const disc=Math.min(.9,S.pets.filter(p=>p.state==="working"&&p.atHome!==false)
+ .reduce((s,p)=>s+(p.species==="蛇"?.1:p.species==="石頭"?.2:0),0));
+ return Math.round(Math.max(20,Math.min(80,e.price*.15))*(1-disc))}
+function gachaHTML(){const pool=view.gachaPool;
+ const isPet=pool==="寵物";const st=S.gacha[pool]||{pity:0,frag:0};
+ return facHead("抽獎屋")+`
+ <div class="tabs">${["服裝","家具","道具","寵物"].map(p=>`<button class="${pool===p?"on":""}" onclick="view.gachaPool='${p}';render()">${p}池</button>`).join("")}</div>
+ <div class="card" style="text-align:center">
+ <svg width="150" height="110" viewBox="0 0 150 110"><rect x="25" y="48" width="100" height="52" rx="10" fill="#8a5a3b"/>
+ <path d="M25 52 Q25 18 75 18 Q125 18 125 52Z" fill="#a06a42"/><rect x="25" y="48" width="100" height="9" fill="#f2b63c"/>
+ <rect x="66" y="44" width="18" height="24" rx="4" fill="#f2b63c"/><circle cx="75" cy="54" r="4" fill="#8a5a00"/>
+ <path d="M40 30 l3 7 7 1 -5 5 1 7 -6-3 -6 3 1-7 -5-5 7-1Z" fill="#ffe9a8"/><path d="M112 22 l2 5 5 1 -4 4 1 5 -4-2 -4 2 1-5 -4-4 5-1Z" fill="#ffe9a8"/></svg>
+ <div><b>${pool}池</b></div>
+ <div class="muted">${isPet?"一抽 20 金幣，25 抽必出未擁有稀有物種":"一抽 30 金幣，十抽 270 保證稀有，50 抽必出傳說"}</div>
+ <div class="row" style="justify-content:center;margin-top:10px">
+ <button class="gold" style="padding:11px 22px" onclick="act('gacha',1)">一抽 ● ${isPet?20:30}</button>
+ <button class="pri" style="padding:11px 22px" onclick="act('gacha',10)">十抽 ● ${isPet?180:270}</button></div>
+ <div class="small" style="margin-top:9px">保底進度 ${st.pity} / ${isPet?25:50}</div>
+ <div class="bar"><i style="width:${Math.round(st.pity/(isPet?25:50)*100)}%"></i></div>
+ <div class="muted">${isPet?"寵物碎片 "+S.petFrag+"（30 換外觀/配件）":"碎片 "+(st.frag||0)+"（普通10/稀有50/傳說250 換指定）"}</div>
+ ${!isPet?`<button class="sm" style="margin-top:6px" onclick="act('fragExchange')">用碎片兌換指定物品</button>`:""}
+ </div>`}
+function advHTML(){const map=MAPS[S.curMap];const pos=S.maps[S.curMap].pos;
+ const types=[];["食材","材料","金幣","寶箱","碎片","餐點","NPC","特殊"].forEach((t,i)=>{const n=[8,8,6,5,4,3,3,3][i];for(let j=0;j<n;j++)types.push(t)});
+ // 固定排布（洗牌種子固定）
+ const order=[0,9,17,25,3,12,20,28,6,14,22,30,1,10,18,26,4,13,21,29,7,15,23,31,2,11,19,27,5,16,24,32,8,33,34,35,36,37,38,39];
+ const tiles=order.map(i=>types[i]);
+ const icons={食材:"🍎",材料:"🪵",金幣:"●",寶箱:"🎁",碎片:"◆",餐點:"🍱",NPC:"☺",特殊:"★"};
+ // 環狀座標 11x11 外圈
+ const coords=[];for(let x=0;x<11;x++)coords.push([x,0]);for(let y=1;y<11;y++)coords.push([10,y]);
+ for(let x=9;x>=0;x--)coords.push([x,10]);for(let y=9;y>=1;y--)coords.push([0,y]);
+ const cell={};coords.forEach(([x,y],i)=>cell[x+","+y]=i);
+ let grid="";for(let y=0;y<11;y++)for(let x=0;x<11;x++){const i=cell[x+","+y];
+  if(i===undefined){grid+=x===5&&y===5?`<div class="tile" style="background:none;border:0;font-size:11px"><b>${map[0]}</b><span class="muted">第 ${S.maps[S.curMap].laps+1} 圈</span></div>`:'<div></div>';continue}
+  grid+=`<div class="tile ${i===pos?"here":""}"><span class="e">${i===pos?"☺":icons[tiles[i]]}</span>${tiles[i]}</div>`}
+ return facHead("冒險")+`
+ <div class="card"><div class="row"><b class="grow">${map[0]}</b><span class="muted">掉落：${map[3].join("、")}</span></div>
+ <div class="board" style="margin-top:8px">${grid}</div>
+ <div class="row" style="margin-top:10px"><span class="grow">🎲 可擲 ${S.dice} 次 · 剩餘 ${S.stepsLeft} 步</span>
+ <button class="pri" onclick="act('roll')" ${S.dice?"":"disabled"}>擲骰</button></div>
+ <div class="inline" style="margin-top:8px"><input type="number" id="stepsIn" placeholder="輸入今天步數" min="0">
+ <button class="gold" onclick="act('addSteps')">加入步數</button></div>
+ <div class="muted">每 ${stepNeed()} 步一次擲骰（手動輸入）</div></div>
+ <div class="card"><h2>地圖</h2>${MAPS.map((m,i)=>{const un=mapUnlocked(i);
+  return `<div class="kv"><span>${i+1}. ${m[0]} <span class="muted">${un?"位置 "+S.maps[i].pos+" · "+S.maps[i].laps+" 圈":"Lv."+m[1]+" 或 "+m[2]+" Lv."+m[3]+" 解鎖"}</span></span>
+  ${un?`<button class="sm ${i===S.curMap?"":"pri"}" onclick="S.curMap=${i};save();render()">${i===S.curMap?"目前":"前往"}</button>`:""}</div>`}).join("")}</div>
+ <div class="card"><h2>冒險紀錄</h2>${S.advLog.slice(0,12).map(l=>`<div class="small">${esc(l)}</div>`).join("")||'<div class="muted">還沒有冒險紀錄。</div>'}</div>`}
+function mapUnlocked(i){const m=MAPS[i];if(i===0)return true;
+ if(levelOf(S.exp)>=m[1])return true;
+ if(m[2]==="任一")return ATTRS.some(a=>attrLv(a)>=m[3]);
+ return attrLv(m[2])>=m[3]}
+function stepNeed(){let red=.1*(S.equip.equipped["鞋"]==="boots"&&!S.equip.damaged["boots"]?1:0);
+ red+=S.pets.filter(p=>p.state==="working"&&p.atHome!==false&&p.species==="鳥").length*.05;
+ return Math.round(500*(1-Math.min(.15,red)))}
+function focusHTML(){const fs=S.focusSession;
+ return facHead("專注採集")+`<div class="card" style="text-align:center">
+ <div class="tabs" style="justify-content:center">${Object.keys(GATHER).map(g=>`<button class="${(fs?fs.type:view.gather||"釣魚")===g?"on":""}" onclick="view.gather='${g}';render()" ${fs?"disabled":""}>${g}</button>`).join("")}</div>
+ <div class="big" id="focusTime">${fs?focusElapsed():"00:00"}</div>
+ <div class="muted">每累積 25 分鐘採集一次，無每日上限。零頭 ${S.focusCarry} 分鐘。</div>
+ ${fs?`<div class="row" style="justify-content:center;margin-top:10px">
+   <button onclick="act('focusPause')">${fs.pausedAt?"繼續":"暫停"}</button>
+   <button class="pri" onclick="act('focusEnd')">結束並採集</button></div>`
+  :`<div class="row" style="justify-content:center;margin-top:10px">
+   <button class="pri" onclick="act('focusStart',25)">番茄鐘 25 分</button>
+   <button onclick="act('focusStart',0)">正計時</button></div>`}
+ </div>
+ <div class="card"><h2>採集紀錄</h2>${S.records.filter(r=>r.kind==="gather").slice(0,12).map(r=>`<div class="small">${r.date} ${esc(r.text)}</div>`).join("")||'<div class="muted">還沒有採集紀錄。</div>'}</div>`}
+function focusElapsed(){const fs=S.focusSession;if(!fs)return"00:00";
+ const end=fs.pausedAt||Date.now();const sec=Math.floor((end-fs.start-fs.pausedTotal)/1000);
+ return pad(Math.floor(sec/60))+":"+pad(sec%60)}
+let focusTimer=null;
+function tickFocus(){clearInterval(focusTimer);if(!S.focusSession)return;
+ focusTimer=setInterval(()=>{const el=document.getElementById("focusTime");if(!el){clearInterval(focusTimer);return}
+  el.textContent=focusElapsed();
+  const fs=S.focusSession;if(fs.target&&!fs.pausedAt&&(Date.now()-fs.start-fs.pausedTotal)>=fs.target*60000){act("focusEnd")}},1000)}
+function huntHTML(){const elite=attrLv("體魄")>=5;
+ return facHead("運動打怪")+`<div class="card"><h2>討伐課表</h2>
+ <div class="muted">小運動打小怪（10 金幣），大運動打精英怪（25 金幣）${elite?"":"，體魄 Lv.5 解鎖精英怪"}。武器提高戰利品。</div>
+ ${MOVES.map(([n,d],i)=>`<div class="kv"><span><b>${n}</b><br><span class="muted">${d}</span></span>
+ <span class="row"><input type="number" id="mv${i}" value="0" min="0" max="10" style="width:58px"><span class="muted">組</span></span></div>`).join("")}
+ <label>運動分鐘數</label><input type="number" id="huntMin" value="10" min="0">
+ <div class="row" style="margin-top:10px"><button class="pri grow" onclick="act('hunt','small')">討伐小怪</button>
+ <button class="gold grow" onclick="act('hunt','elite')" ${elite?"":"disabled"}>討伐精英怪</button></div></div>`}
+/* ============ 教學 ============ */
+function tutorialHTML(){const step=S.tutorialStep;
+ const steps=[
+ ["想像未來的樣子","希望自己變成什麼樣的人、過什麼樣的生活？寫幾句話就好，不要求完整。","future","例如：生活有節奏、身體變好的人"],
+ ["這一年","為了靠近那個樣子，今年想做到或維持哪些事？主線從這裡來（1–2 條）。","year","主線名稱"],
+ ["這半年／這個月","把今年的事推成一個章節。","chapter","章節名稱（例如：這個月）"],
+ ["這一週／今天","推成今天就能做的一張委託。","task","委託標題"],
+ ["設定獎勵","給自己上架一個真實獎勵並定價，之後用金幣在小攤販兌換。","reward","獎勵名稱"],
+ ["換你的冒險者上場","規劃完成。角色教學：接委託 → 完成領金幣 → 食堂吃飯 → 旅館睡覺 → 擲骰冒險。","",""]];
+ const[sTitle,sDesc,field,ph]=steps[Math.min(step,5)];
+ return `<div style="padding-top:26px"><h1>每日生活養成程式</h1>
+ <div class="muted" style="text-align:center">玩家教學 ${Math.min(step+1,6)} / 6</div>
+ <div class="card" style="margin-top:16px"><h2>${sTitle}</h2><p class="small">${sDesc}</p>
+ ${field?`<input type="text" id="tutIn" placeholder="${ph}">`:""}
+ ${step===4?`<label>價格（金幣）</label><input type="number" id="tutPrice" value="300" min="1">`:""}
+ <div class="row" style="margin-top:14px"><button class="ghost" onclick="act('tutSkip')">跳過教學</button>
+ <button class="pri grow" onclick="act('tutNext')">${step>=5?"開始冒險":"下一步"}</button></div></div></div>`}
+/* ============ 通知 ============ */
+function inQuiet(now){if(!S.settings.quietOn)return false;now=now||new Date();
+ const cur=pad(now.getHours())+":"+pad(now.getMinutes());
+ const a=S.settings.quietStart,b=S.settings.quietEnd;
+ if(a===b)return false;
+ return a<b?(cur>=a&&cur<b):(cur>=a||cur<b)}
+function notifications(){const t=today();const n=[];const on=S.settings.notify;
+ if(on.due)S.commissions.filter(c=>c.status==="active"&&c.due&&c.due<=t&&c.type!=="每日"&&!commDoneToday(c))
+   .forEach(c=>n.push({kind:"委託到期",text:(c.due<t?"逾期：":"今天到期：")+c.title}));
+ if(on.habit)S.habits.filter(h=>h.days.includes(parseD(t).getDay())&&!(S.habitLog[h.id]||{})[t])
+   .forEach(h=>n.push({kind:"習慣提醒",text:"今天還沒做："+h.name}));
+ if(on.sleep&&!dayRec().sleep)n.push({kind:"睡眠提醒",text:"還沒記錄昨晚睡眠"});
+ if(on.water&&dayRec().water<S.settings.waterGoal)n.push({kind:"喝水提醒",text:"喝水 "+dayRec().water+"/"+S.settings.waterGoal+" ml"});
+ if(on.status){if(S.satiety<=3)n.push({kind:"狀態過低",text:"飽食只剩 "+S.satiety+" 格"});
+   if(S.cleanliness<=2)n.push({kind:"狀態過低",text:"清潔只剩 "+S.cleanliness+" 格，NPC 會嫌棄"})}
+ if(on.dice&&S.dice>0)n.push({kind:"冒險",text:"有 "+S.dice+" 次骰子可以擲"});
+ if(on.npc){ensureNpc();S.npc.list.filter(q=>!q.done).forEach(q=>n.push({kind:"NPC 委託",text:q.title}))}
+ return n}
+/* ============ 對話框表單 ============ */
+function openDlg(html){const d=document.getElementById("dlg");d.innerHTML=html;
+ if(!d.open)d.showModal()}
+function closeDlg(){document.getElementById("dlg").close()}
+function formDlg(title,fields,onOk,extra){window._formOk=onOk;
+ openDlg(`<h2>${title}</h2>${fields.map(f=>{
+  if(f.type==="select")return `<label>${f.label}</label><select id="f_${f.k}">${f.options.map(o=>`<option ${o===f.val?"selected":""}>${o}</option>`).join("")}</select>`;
+  if(f.type==="check")return `<label><input type="checkbox" id="f_${f.k}" ${f.val?"checked":""} style="width:auto"> ${f.label}</label>`;
+  if(f.type==="area")return `<label>${f.label}</label><textarea id="f_${f.k}">${esc(f.val||"")}</textarea>`;
+  return `<label>${f.label}</label><input type="${f.type||"text"}" id="f_${f.k}" value="${esc(f.val??"")}" placeholder="${esc(f.ph||"")}">`}).join("")}
+ ${extra||""}
+ <div class="row" style="margin-top:14px"><button onclick="closeDlg()">取消</button>
+ <button class="pri grow" onclick="submitForm([${fields.map(f=>"'"+f.k+"'").join(",")}])">確定</button></div>`)}
+function submitForm(keys){const vals={};keys.forEach(k=>{const el=document.getElementById("f_"+k);
+ vals[k]=el.type==="checkbox"?el.checked:el.value});
+ closeDlg();window._formOk(vals)}
+/* ============ 動作 ============ */
+function act(name,a,b){const t=today();
+ switch(name){
+ case "theme":S.settings.theme=S.settings.theme==="dark"?"light":"dark";save();render();break;
+ case "tutSkip":S.tutorialDone=true;S.tutorialStep=7;save();render();break;
+ case "tutNext":{const inp=document.getElementById("tutIn");const v=inp?inp.value.trim():"";
+   if(S.tutorialStep===0&&v)S.profile.future=v;
+   if(S.tutorialStep===1&&v&&S.mainQuests.length<2)S.mainQuests.push({id:uid(),title:v,future:S.profile.future,chapters:[]});
+   if(S.tutorialStep===2&&v&&S.mainQuests[0])S.mainQuests[0].chapters.push({id:uid(),title:v,state:"進行中",must:[],ref:[]});
+   if(S.tutorialStep===3&&v)S.commissions.push(newComm({title:v,mainQuestId:S.mainQuests[0]?S.mainQuests[0].id:""}));
+   if(S.tutorialStep===4&&v)S.rewards.push({id:uid(),name:v,price:+document.getElementById("tutPrice").value||300});
+   S.tutorialStep++;if(S.tutorialStep>=6){S.tutorialDone=true;S.tutorialStep=7}
+   save();render();break}
+ case "comm":{const c=S.commissions.find(x=>x.id===a);if(c)completeComm(c);break}
+ case "commNew":commForm();break;
+ case "commEdit":{const c=S.commissions.find(x=>x.id===a);if(c)commForm(c);break}
+ case "templates":openDlg(`<h2>常用委託模板</h2>${S.templates.map((tp,i)=>`<div class="kv"><span>${esc(tp.title)} <span class="muted">${tp.type} ${tp.diff}</span></span>
+   <span><button class="sm pri" onclick="act('tplUse',${i})">建立</button><button class="sm ghost" onclick="S.templates.splice(${i},1);save();act('templates')">刪</button></span></div>`).join("")||'<div class="muted">還沒有模板。在委託編輯裡可存成模板。</div>'}
+   <div class="row" style="margin-top:12px"><button class="grow" onclick="closeDlg()">關閉</button></div>`);break;
+ case "tplUse":{const tp=S.templates[a];S.commissions.push(newComm({...tp}));save();closeDlg();render();toast("已建立委託");break}
+ case "categories":formDlg("分類管理（逗號分隔）",[{k:"cats",label:"分類盒子",val:S.categories.join(",")}],v=>{
+   S.categories=v.cats.split(/[,，]/).map(s=>s.trim()).filter(Boolean);save();render()});break;
+ case "eventNew":eventForm();break;
+ case "eventEdit":{const e=S.events.find(x=>x.id===a);if(e)eventForm(e);break}
+ case "habitNew":habitForm();break;
+ case "habitEdit":{const h=S.habits.find(x=>x.id===a);if(h)habitForm(h);break}
+ case "habitCell":{const h=S.habits.find(x=>x.id===a);if(!h)break;
+   S.habitLog[h.id]=S.habitLog[h.id]||{};const cur=S.habitLog[h.id][b];
+   if(cur==="done"){delete S.habitLog[h.id][b];
+     if(b===t){const last=S.ledger.find(l=>l.note==="習慣："+h.name&&l.date===t);
+       if(last){S.coins-=last.coins;S.exp=Math.max(0,S.exp-last.exp);S.ledger=S.ledger.filter(l=>l!==last)}}}
+   else{S.habitLog[h.id][b]="done";
+     if(b===t){const g=gain(2,5,"習慣："+h.name,h.attr);
+       if(h.cleaning&&!dayRec().cleanBonus){S.cleanliness=Math.min(5,S.cleanliness+1);dayRec().cleanBonus=1}
+       if(!g.paused)toast(h.name+" 完成 +2 金幣 +5 經驗")}}
+   save();render();break}
+ case "habitSkip":{const h=S.habits.find(x=>x.id===a);if(!h)break;
+   S.habitLog[h.id]=S.habitLog[h.id]||{};S.habitLog[h.id][t]="skip";save();render();toast("今天跳過 "+h.name);break}
+ case "water":{const r=dayRec();r.water+=a;
+   if(r.water>=S.settings.waterGoal&&!r.waterReward){r.waterReward=1;S.stats.waterOk++;
+     const g=gain(3,5,"喝水達標","生活");if(!g.paused)toast("喝水達標！精力 +1，+3 金幣 +5 經驗")}
+   save();render();break}
+ case "waterCustom":formDlg("自訂喝水量",[{k:"ml",label:"毫升",type:"number",val:250}],v=>act("water",+v.ml||0));break;
+ case "sleep":sleepForm();break;
+ case "eat":{const key=a;if(S.inv[key]<=0){toast(key==="dry"?"沒有乾糧，去公會商店買":"沒有餐點，去食堂買或料理");break}
+   const add=key==="dry"?1:3;
+   if(S.satiety+add>10&&!confirm("飽食會超過上限，超出的部分浪費。確定吃？"))break;
+   S.inv[key]--;S.satiety=Math.min(10,S.satiety+add);save();render();toast("飽食 "+S.satiety+"/10");break}
+ case "buy":{if(spend(b,"購買")){S.inv[a]++;save();render()}break}
+ case "buyMeal":{if(spend(40,"買餐點")){S.inv.meal++;save();render()}break}
+ case "buyDecor":{if(spend(200,"買裝飾")){S.furniture.push("小擺飾"+(S.furniture.length+1));save();render();toast("已放進房間")}break}
+ case "buff":S.buff=a;S.buffDate=t;save();render();toast("今日加成已設定（吃餐點後生效概念，今日適用）");break;
+ case "cook":{const r=RECIPES.find(x=>x.name===a);let need=r.ing;
+   if(S.equip.equipped["廚具"]==="pot"&&!S.equip.damaged["pot"])need=Math.max(1,need-1);
+   const slime=S.pets.find(p=>p.species==="史萊姆"&&p.state==="working"&&p.atHome!==false);
+   if(slime&&Math.random()<.2){need=Math.max(0,need-1);toast("史萊姆幫忙省下一份食材")}
+   if(S.inv.ing<need){toast("食材不足（需要 "+need+"）");break}
+   S.inv.ing-=need;S.inv.meal++;save();render();toast("料理完成：餐點 +1");break}
+ case "buyRecipe":{const r=RECIPES.find(x=>x.name===a);
+   if(r.req&&attrLv(r.req[0])<r.req[1]){toast("需要"+r.req[0]+" Lv."+r.req[1]);break}
+   if(spend(r.price,"學配方")){S.recipesOwned.push(r.name);save();render()}break}
+ case "rewardAdd":formDlg("設定真實獎勵",[{k:"name",label:"獎勵名稱"},{k:"price",label:"價格（金幣）",type:"number",val:300}],v=>{
+   if(v.name.trim()){S.rewards.push({id:uid(),name:v.name.trim(),price:+v.price||300});save();render()}});break;
+ case "rewardDel":S.rewards=S.rewards.filter(r=>r.id!==a);save();render();break;
+ case "redeem":{const r=S.rewards.find(x=>x.id===a);if(!r)break;
+   if(spend(r.price,"兌換獎勵："+r.name)){S.redeemed.unshift({name:r.name,price:r.price,date:t});save();render();toast("兌換成功，去享受「"+r.name+"」吧")}break}
+ case "innStay":{if(!spend(40,"旅館住宿"))break;
+   if(dayRec().gained)S.innReserved=addDays(t,1);else S.innDates[t]=1;
+   save();render();toast(S.innReserved?"已預約明天住宿":"今天住旅館，好好休息");break}
+ case "innCancel":S.innReserved="";S.coins+=40;ledger("取消住宿退款",40,0,"旅館");save();render();break;
+ case "innCheckout":delete S.innDates[t];save();render();toast("已退房，恢復正常收益與結算");break;
+ case "leaveStart":formDlg("開啟長假",[{k:"reason",label:"原因",ph:"生病/旅行/搬家"}],v=>{
+   S.longLeave={reason:v.reason||"長假",from:t};save();render()});break;
+ case "leaveEnd":S.longLeave=null;S.lastSettled=t;save();render();toast("長假結束，從今天重新開始");break;
+ case "npcClaim":{const q=S.npc.list.find(x=>x.id===a);if(!q||q.done)break;
+   if(!npcQuestMet(q)){toast("還沒達成："+q.title);break}
+   q.done=true;const g=gain(q.coins,10,"NPC委託："+q.title);
+   if(S.cleanliness>2)S.npc.aff[q.npc]=Math.min(100,(S.npc.aff[q.npc]||0)+5);
+   save();render();toast(g.paused?"休息期間不發獎勵":"交付完成 +"+q.coins+" 金幣，好感 +5");break}
+ case "buyEquip":{const e=EQUIP.find(x=>x.id===a);
+   if(e.req&&attrLv(e.req[0])<e.req[1]){toast("需要"+e.req[0]+" Lv."+e.req[1]);break}
+   if(spend(e.price,"買裝備："+e.name)){S.equip.owned.push(e.id);S.equip.equipped[e.slot]=e.id;save();render()}break}
+ case "equip":{const e=EQUIP.find(x=>x.id===a);S.equip.equipped[e.slot]=e.id;save();render();break}
+ case "repair":{const e=EQUIP.find(x=>x.id===a);
+   if(spend(repairCost(e),"修理："+e.name)){delete S.equip.damaged[e.id];save();render();toast("修理完成")}break}
+ case "toolUp":{const lv=S.tools[a]||0;const price=[100,250,500][lv];
+   if(lv>=2&&attrLv("專注")<5){toast("高級工具需專注 Lv.5 才能製作");break}
+   const matName=Object.values(S.inv.mat).reduce((s,n)=>s+n,0);
+   if(spend(price,"升級工具："+TOOLS[a])){S.tools[a]=lv+1;save();render()}break}
+ case "sellMat":{if(S.inv.mat[a]>0){S.inv.mat[a]--;const price=a.includes("★3")?30:a.includes("★2")?10:3;
+   S.coins+=price;ledger("賣材料："+a,price,0,"賣材料");save();render()}break}
+ case "gacha":gachaPull(a);break;
+ case "fragExchange":{const pool=view.gachaPool;const st=S.gacha[pool]||{pity:0,frag:0};
+   openDlg(`<h2>碎片兌換（${pool}池，碎片 ${st.frag||0}）</h2>${GACHA[pool].map((item,i)=>{
+     const cost=i<2?10:i<4?50:250;return `<div class="kv"><span>${item}</span><button class="sm" onclick="act('fragBuy','${item}',${cost})" ${(st.frag||0)>=cost?"":"disabled"}>${cost} 碎片</button></div>`}).join("")}
+    <div class="row" style="margin-top:12px"><button class="grow" onclick="closeDlg()">關閉</button></div>`);break}
+ case "fragBuy":{const pool=view.gachaPool;S.gacha[pool].frag-=b;grantGachaItem(pool,a);save();closeDlg();render();toast("兌換成功："+a);break}
+ case "petAdopt":{if(!spend(300,"領養寵物："+a))break;
+   formDlg("給寵物取名字",[{k:"name",label:"名字",val:a}],v=>{
+     S.pets.push({id:uid(),species:a,name:v.name||a,satiety:8,affection:30,state:"resting",workProgress:0,worked:{},atHome:true});
+     S.inv.dry+=3;save();checkAch();render();toast("領養成功，附贈 3 份乾糧")});break}
+ case "petWork":{const p=S.pets.find(x=>x.id===a);if(!p)break;
+   p.state=p.state==="working"?"resting":"working";
+   if(p.state==="working"&&!innToday()){p.worked=p.worked||{};p.worked[t]=1}
+   save();render();break}
+ case "petFeed":{const p=S.pets.find(x=>x.id===a);if(!p)break;
+   if(p.satiety>=8&&p.atHome!==false){toast("飽食已滿，不能再餵");break}
+   if(S.inv[b]<=0){toast(b==="dry"?"沒有乾糧":"沒有餐點");break}
+   S.inv[b]--;p.satiety=Math.min(8,p.satiety+(b==="dry"?1:3));
+   p.affection=Math.min(100,p.affection+3);
+   if(p.atHome===false){p.atHome=true;p.satiety=Math.max(p.satiety,2);toast(p.name+" 回家了")}
+   save();render();break}
+ case "petPreset":{const map={"採集日":["兔","倉鼠","史萊姆"],"冒險日":["貓","鳥","倉鼠","貓的變體"],"戰鬥日":["狗","龍","蛇","石頭"],"全部休息":[]};
+   S.pets.forEach(p=>{p.state=map[a].includes(p.species)&&p.atHome!==false?"working":"resting";
+     if(p.state==="working"&&!innToday()){p.worked=p.worked||{};p.worked[t]=1}});
+   save();render();toast("已套用「"+a+"」");break}
+ case "petPresetSave":formDlg("存工作配置",[{k:"name",label:"配置名稱"}],v=>{
+   if(v.name.trim()){S.petPresets[v.name.trim()]=S.pets.filter(p=>p.state==="working").map(p=>p.id);save();render()}});break;
+ case "petPresetCustom":{const ids=S.petPresets[a]||[];
+   S.pets.forEach(p=>{p.state=ids.includes(p.id)&&p.atHome!==false?"working":"resting";
+     if(p.state==="working"&&!innToday()){p.worked=p.worked||{};p.worked[t]=1}});
+   save();render();break}
+ case "addSteps":{const v=+document.getElementById("stepsIn").value||0;if(v<=0){toast("輸入步數");break}
+   S.stepsLeft+=v;S.stats.steps+=v;const need=stepNeed();
+   while(S.stepsLeft>=need){S.stepsLeft-=need;S.dice++}
+   save();render();toast("加入 "+v+" 步，可擲骰 "+S.dice+" 次");break}
+ case "roll":rollDice();break;
+ case "focusStart":S.focusSession={type:view.gather||"釣魚",start:Date.now(),pausedTotal:0,pausedAt:0,target:a||0};
+   save();render();break;
+ case "focusPause":{const fs=S.focusSession;if(!fs)break;
+   if(fs.pausedAt){fs.pausedTotal+=Date.now()-fs.pausedAt;fs.pausedAt=0}else fs.pausedAt=Date.now();
+   save();render();break}
+ case "focusEnd":endFocus();break;
+ case "hunt":hunt(a);break;
+ case "mqNew":formDlg("新增主線",[{k:"title",label:"主線（人生方向）"},{k:"future",label:"未來想像",type:"area"}],v=>{
+   if(v.title.trim()&&S.mainQuests.length<2){S.mainQuests.push({id:uid(),title:v.title.trim(),future:v.future,chapters:[]});save();render()}});break;
+ case "mqEdit":{const mq=S.mainQuests.find(x=>x.id===a);if(!mq)break;
+   formDlg("編輯主線",[{k:"title",label:"主線",val:mq.title},{k:"future",label:"未來想像",type:"area",val:mq.future}],v=>{
+     mq.title=v.title;mq.future=v.future;save();render()},
+     `<button style="margin-top:10px;color:var(--red)" onclick="if(confirm('刪除這條主線？')){S.mainQuests=S.mainQuests.filter(x=>x.id!=='${mq.id}');save();closeDlg();render()}">刪除主線</button>`);break}
+ case "chapterAdd":{const mq=S.mainQuests.find(x=>x.id===a);
+   formDlg("新增章節",[{k:"title",label:"章節（半年/季/月）"}],v=>{
+     if(v.title.trim()){mq.chapters.push({id:uid(),title:v.title.trim(),state:"進行中",must:[],ref:[]});save();render()}});break}
+ case "chapterState":{const mq=S.mainQuests.find(x=>x.id===a);const ch=mq.chapters.find(x=>x.id===b);
+   openDlg(`<h2>章節狀態</h2>${["進行中","已完成","已調整／提前結束"].map(s=>
+    `<button style="display:block;width:100%;margin:6px 0" onclick="act('chapterSet','${a}','${b}','${s}')">${s}</button>`).join("")}
+    <button class="ghost" onclick="closeDlg()">取消</button>`);break}
+ case "chapterSet":{const mq=S.mainQuests.find(x=>x.id===a);const ch=mq.chapters.find(x=>x.id===b);
+   ch.state=arguments[3];closeDlg();
+   if(ch.state==="已完成"&&!ch.rewarded){ch.rewarded=1;const g=gain(100,100,"章節完成："+ch.title);
+     S.furniture.push("章節紀念裝飾");toast("章節完成！+100 金幣 +100 經驗，紀念裝飾入手")}
+   save();render();break}
+ case "goalAdd":{const mq=S.mainQuests.find(x=>x.id===a);const ch=mq.chapters.find(x=>x.id===b);
+   formDlg("新增指標",[{k:"text",label:"指標內容"},{k:"kind",label:"種類",type:"select",options:["必達指標","參考指標"]}],v=>{
+     if(!v.text.trim())return;
+     if(v.kind==="必達指標")ch.must.push({text:v.text.trim(),done:false});else ch.ref.push(v.text.trim());
+     save();render()});break}
+ case "goalToggle":{const mq=S.mainQuests.find(x=>x.id===a);const ch=mq.chapters.find(x=>x.id===b);
+   const g=ch.must[arguments[3]];g.done=!g.done;save();render();break}
+ case "achCustomAdd":formDlg("自訂成就",[{k:"name",label:"成就名稱"}],v=>{
+   if(v.name.trim()){S.achCustom.push({name:v.name.trim(),done:false});save();render()}});break;
+ case "achCustomToggle":S.achCustom[a].done=!S.achCustom[a].done;save();render();break;
+ case "appearance":appearanceForm();break;
+ case "notif":notifDlg();break;
+ case "settings":settingsDlg();break;
+ case "export":exportData();break;
+ case "import":document.getElementById("importFile").click();break;
+ case "clearData":if(confirm("清除全部資料？建議先匯出備份。")){localStorage.removeItem(LS_KEY);location.reload()}break;
+ case "replayTut":S.tutorialStep=0;S.tutorialDone=false;save();closeDlg();render();break;
+ }}
+function newComm(o){return{id:uid(),title:o.title||"",type:o.type||"懸賞",diff:o.diff||"C",due:o.due||"",
+ category:o.category||S.categories[0]||"",attr:o.attr||"",tags:o.tags||[],urgent:!!o.urgent,important:!!o.important,
+ days:o.days||[1,2,3,4,5],subtasks:o.subtasks||[],mainQuestId:o.mainQuestId||"",status:"active",
+ doneDates:[],counts:{},skips:[],note:o.note||"",commissioner:["麵包店老闆","鐵匠學徒","旅館客人","農夫","圖書館員"][Math.floor(Math.random()*5)]}}
+function npcQuestMet(q){const t=today();
+ return {ing:S.inv.ing>=q.target,hunt:dayRec().exercise>0,sleep:!!(dayRec().sleep&&dayRec().sleep.scheduleOk),
+ comm:dayRec().commDone>=q.target,water:dayRec().water>=S.settings.waterGoal,
+ overdue:S.commissions.some(c=>c.doneDates&&c.doneDates.includes(t)&&c.due&&c.due<t)}[q.kind]}
+/* ============ 表單 ============ */
+function commForm(c){const isNew=!c;c=c||newComm({});
+ formDlg(isNew?"新增委託":"編輯委託",[
+ {k:"title",label:"標題",val:c.title},
+ {k:"type",label:"種類",type:"select",options:["懸賞","每日","週期","計次"],val:c.type},
+ {k:"diff",label:"難度",type:"select",options:["D","C","B","A","S"],val:c.diff},
+ {k:"due",label:"到期日（可空）",type:"date",val:c.due},
+ {k:"category",label:"分類",type:"select",options:S.categories.length?S.categories:["First"],val:c.category},
+ {k:"attr",label:"屬性",type:"select",options:["",...ATTRS],val:c.attr},
+ {k:"tags",label:"標籤（逗號分隔）",val:(c.tags||[]).join(",")},
+ {k:"days",label:"週期星期（0=日…6=六，逗號分隔）",val:(c.days||[]).join(",")},
+ {k:"urgent",label:"緊急",type:"check",val:c.urgent},
+ {k:"important",label:"重要",type:"check",val:c.important},
+ {k:"subs",label:"子任務（一行一個）",type:"area",val:(c.subtasks||[]).map(s=>s.text).join("\n")},
+ {k:"note",label:"備註",type:"area",val:c.note}],
+ v=>{if(!v.title.trim()){toast("標題不能空");return}
+   Object.assign(c,{title:v.title.trim(),type:v.type,diff:v.diff,due:v.due,category:v.category,attr:v.attr,
+    tags:v.tags.split(/[,，]/).map(s=>s.trim()).filter(Boolean),
+    days:v.days.split(/[,，]/).map(s=>+s.trim()).filter(n=>n>=0&&n<=6),
+    urgent:v.urgent,important:v.important,note:v.note,
+    subtasks:v.subs.split("\n").map(s=>s.trim()).filter(Boolean).map(text=>({text,done:(c.subtasks.find(x=>x.text===text)||{}).done||false}))});
+   if(isNew)S.commissions.push(c);
+   save();render()},
+ isNew?"":`<div class="row" style="margin-top:10px;flex-wrap:wrap">
+  <button class="sm" onclick="act('commTpl','${c.id}')">存成模板</button>
+  ${c.type==="週期"?`<button class="sm" onclick="closeDlg();skipComm(S.commissions.find(x=>x.id==='${c.id}'))">跳過一次</button>`:""}
+  <button class="sm" onclick="S.commissions.find(x=>x.id==='${c.id}').status='${c.status==="paused"?"active":"paused"}';save();closeDlg();render()">${c.status==="paused"?"恢復":"暫停"}</button>
+  <button class="sm" onclick="if(confirm('取消這張委託？')){S.commissions=S.commissions.filter(x=>x.id!=='${c.id}');save();closeDlg();render()}">取消委託</button></div>
+  <div class="muted">委託人：${esc(c.commissioner||"鎮民")}</div>`)}
+function eventForm(e){const isNew=!e;e=e||{id:uid(),title:"",date:today(),time:"",place:""};
+ formDlg(isNew?"新增日程事件":"編輯事件",[
+ {k:"title",label:"標題",val:e.title},{k:"date",label:"日期",type:"date",val:e.date},
+ {k:"time",label:"時間（可空=全天）",type:"time",val:e.time},{k:"place",label:"地點",val:e.place}],
+ v=>{if(!v.title.trim())return;Object.assign(e,v);if(isNew)S.events.push(e);save();render()},
+ isNew?"":`<button style="margin-top:10px;color:var(--red)" onclick="S.events=S.events.filter(x=>x.id!=='${e.id}');save();closeDlg();render()">刪除事件</button>`)}
+function habitForm(h){const isNew=!h;h=h||{id:uid(),name:"",days:[0,1,2,3,4,5,6],target:"",unit:"",attr:"",cleaning:false};
+ formDlg(isNew?"新增習慣":"編輯習慣",[
+ {k:"name",label:"名稱",val:h.name},
+ {k:"days",label:"排程星期（0=日…6=六）",val:h.days.join(",")},
+ {k:"target",label:"目標次數（可空）",type:"number",val:h.target},
+ {k:"unit",label:"單位",val:h.unit},
+ {k:"attr",label:"屬性",type:"select",options:["",...ATTRS],val:h.attr},
+ {k:"cleaning",label:"清潔習慣（連動清潔狀態）",type:"check",val:h.cleaning}],
+ v=>{if(!v.name.trim())return;
+   Object.assign(h,{name:v.name.trim(),days:v.days.split(/[,，]/).map(s=>+s.trim()).filter(n=>n>=0&&n<=6),
+    target:v.target,unit:v.unit,attr:v.attr,cleaning:v.cleaning});
+   if(isNew)S.habits.push(h);save();render()},
+ isNew?"":`<button style="margin-top:10px;color:var(--red)" onclick="if(confirm('刪除習慣？')){S.habits=S.habits.filter(x=>x.id!=='${h.id}');save();closeDlg();render()}">刪除習慣</button>`)}
+function sleepForm(){const r=dayRec();
+ formDlg("記錄睡眠",[
+ {k:"start",label:"入睡時間",type:"datetime-local",val:r.sleep?r.sleep.start:""},
+ {k:"end",label:"起床時間",type:"datetime-local",val:r.sleep?r.sleep.end:""}],
+ v=>{if(!v.start||!v.end){toast("填入睡與起床時間");return}
+   const hours=Math.max(0,(new Date(v.end)-new Date(v.start))/36e5);
+   const durOk=hours>=S.settings.sleepHours, durNear=hours>=S.settings.sleepHours-1;
+   const startT=v.start.slice(11,16),endT=v.end.slice(11,16);
+   const near=(a,b)=>{const m=x=>+x.slice(0,2)*60+ +x.slice(3);let d=Math.abs(m(a)-m(b));return Math.min(d,1440-d)<=60};
+   const schedOk=near(startT,S.settings.sleepStart)&&near(endT,S.settings.sleepEnd);
+   const pts=(durOk?2:durNear?1:0)+(schedOk?1:0);
+   const first=!r.sleepReward;
+   r.sleep={start:v.start,end:v.end,hours:Math.round(hours*10)/10,pts,scheduleOk:schedOk,durationOk:durOk};
+   if(first){r.sleepReward=1;
+     let[coins,exp]=durOk&&schedOk?[5,15]:(durOk||schedOk)?[2,7]:[0,0];
+     if(S.pets.some(p=>p.species==="貓熊"&&p.state==="working"&&p.atHome!==false))exp=Math.round(exp*1.1);
+     const g=gain(coins,exp,"睡眠獎勵","生活");
+     if(durOk&&schedOk)S.stats.sleepOk++;
+     if(!g.paused)toast("睡眠 "+r.sleep.hours+" 小時，精力 "+pts+" 點，+"+coins+" 金幣 +"+g.exp+" 經驗")}
+   save();render()})}
+function appearanceForm(){formDlg("外觀設定",[
+ {k:"name",label:"角色名稱",val:S.profile.name},
+ {k:"hair",label:"髮色",type:"color",val:S.profile.hair},
+ {k:"skin",label:"膚色",type:"color",val:S.profile.skin},
+ {k:"cloth",label:"服裝顏色",type:"color",val:S.profile.cloth}],
+ v=>{Object.assign(S.profile,v);save();render()})}
+function notifDlg(){const n=notifications();const quiet=inQuiet();
+ openDlg(`<h2>通知</h2>
+ <div class="small" style="margin-bottom:6px">${quiet?`現在是安靜時段（${S.settings.quietStart}–${S.settings.quietEnd}），鈴鐺不顯示數字，但清單照常可看。`:"現在不在安靜時段，提醒正常顯示。"}</div>
+ ${n.length?n.map(x=>`<div class="notif"><span class="pill">${x.kind}</span>${esc(x.text)}</div>`).join(""):'<div class="muted">目前沒有提醒。</div>'}
+ <div class="row" style="margin-top:12px"><button onclick="closeDlg();act('settings')">通知設定</button>
+ <button class="pri grow" onclick="closeDlg()">關閉</button></div>`)}
+function settingsDlg(){const s=S.settings;
+ openDlg(`<h2>設定</h2>
+ <label>外觀</label><div class="tabs">
+ <button class="${s.theme==="light"?"on":""}" onclick="S.settings.theme='light';save();render();act('settings')">淺色</button>
+ <button class="${s.theme==="dark"?"on":""}" onclick="S.settings.theme='dark';save();render();act('settings')">深色</button></div>
+ <label>換日時間</label><input type="time" id="set_boundary" value="${s.boundary}">
+ <label>一週起始</label><select id="set_week"><option value="0" ${s.weekStart===0?"selected":""}>週日</option><option value="1" ${s.weekStart===1?"selected":""}>週一</option></select>
+ <label>今日優先顯示張數</label><input type="number" id="set_count" value="${s.todayCount}" min="1" max="20">
+ <label>最近幾天到期算優先</label><input type="number" id="set_near" value="${s.nearDays}" min="0" max="14">
+ <label>喝水目標 ml</label><input type="number" id="set_water" value="${s.waterGoal}" min="100" step="100">
+ <label>目標入睡 / 起床 / 時長</label><div class="inline">
+ <input type="time" id="set_ss" value="${s.sleepStart}"><input type="time" id="set_se" value="${s.sleepEnd}">
+ <input type="number" id="set_sh" value="${s.sleepHours}" min="4" max="12" step="0.5"></div>
+ <h3>通知種類</h3>${[["due","委託到期"],["habit","習慣提醒"],["sleep","睡眠提醒"],["water","喝水提醒"],["status","狀態過低"],["dice","骰子可擲"],["npc","NPC 委託"]].map(([k,n])=>
+  `<label><input type="checkbox" id="nt_${k}" ${s.notify[k]?"checked":""} style="width:auto"> ${n}</label>`).join("")}
+ <h3>安靜時段</h3>
+ <label><input type="checkbox" id="set_quietOn" ${s.quietOn?"checked":""} style="width:auto"> 啟用安靜時段</label>
+ <div class="inline"><input type="time" id="set_qs" value="${s.quietStart}"><input type="time" id="set_qe" value="${s.quietEnd}"></div>
+ <div class="small" id="quietState" style="margin-top:5px"></div>
+ <button class="sm" onclick="document.getElementById('set_quietOn').checked=false;quietPreview()">關閉安靜時段</button>
+ <h3>資料</h3><div class="row" style="flex-wrap:wrap">
+ <button class="sm" onclick="act('export')">匯出備份</button>
+ <button class="sm" onclick="act('import')">匯入備份</button>
+ <button class="sm" onclick="act('replayTut')">重看教學</button>
+ <button class="sm" style="color:var(--red)" onclick="act('clearData')">清除全部資料</button></div>
+ <div class="row" style="margin-top:14px"><button onclick="closeDlg()">取消</button>
+ <button class="pri grow" onclick="saveSettings()">儲存設定</button></div>`);
+ ["set_quietOn","set_qs","set_qe"].forEach(id=>document.getElementById(id).addEventListener("change",quietPreview));
+ quietPreview()}
+function quietPreview(){const on=document.getElementById("set_quietOn").checked;
+ const a=document.getElementById("set_qs").value,b=document.getElementById("set_qe").value;
+ const keep={...S.settings};S.settings.quietOn=on;S.settings.quietStart=a;S.settings.quietEnd=b;
+ const q=inQuiet();Object.assign(S.settings,keep);
+ document.getElementById("quietState").textContent=!on?"安靜時段已關閉，提醒正常顯示。"
+  :q?`現在在安靜時段（${a}–${b}），清單仍可查看。`:`現在不在安靜時段（${a}–${b}），提醒正常顯示。`}
+function saveSettings(){const s=S.settings;const g=id=>document.getElementById(id);
+ s.boundary=g("set_boundary").value||"05:00";s.weekStart=+g("set_week").value;
+ s.todayCount=Math.max(1,+g("set_count").value||6);s.nearDays=Math.max(0,+g("set_near").value||3);
+ s.waterGoal=Math.max(100,+g("set_water").value||2000);
+ s.sleepStart=g("set_ss").value;s.sleepEnd=g("set_se").value;s.sleepHours=+g("set_sh").value||7;
+ ["due","habit","sleep","water","status","dice","npc"].forEach(k=>s.notify[k]=g("nt_"+k).checked?1:0);
+ s.quietOn=g("set_quietOn").checked;s.quietStart=g("set_qs").value;s.quietEnd=g("set_qe").value;
+ save();closeDlg();runSettlement();render();toast("設定已儲存")}
+/* ============ 抽獎/冒險/採集/打怪 ============ */
+function grantGachaItem(pool,item){if(pool==="服裝"&&!S.clothes.includes(item))S.clothes.push(item);
+ else if(pool==="家具"&&!S.furniture.includes(item))S.furniture.push(item);
+ else if(pool==="道具"){if(item==="寵物點心")S.inv.snack++;else if(item==="食材禮包")S.inv.ing+=3;
+  else S.inv.mat[item]=(S.inv.mat[item]||0)+1}
+ else if(pool==="服裝"||pool==="家具"){const st=S.gacha[pool];st.frag=(st.frag||0)+5}}
+function gachaPull(n){const pool=view.gachaPool;const isPet=pool==="寵物";
+ const cost=isPet?(n===1?20:180):(n===1?30:270);
+ if(gainsPaused()){toast("休息期間不能抽獎");return}
+ if(!spend(cost,"抽獎："+pool+"池"))return;
+ S.gacha[pool]=S.gacha[pool]||{pity:0,frag:0};const st=S.gacha[pool];
+ const results=[];
+ for(let i=0;i<n;i++){st.pity++;
+  if(isPet){const owned=S.pets.map(p=>p.species);
+   const unowned=Object.keys(PETS).filter(k=>PETS[k].rare&&!owned.includes(k));
+   let rate=st.pity<15?.03:.03+(st.pity-14)*.04;
+   if(st.pity>=25)rate=1;
+   if(unowned.length&&Math.random()<rate){const sp=unowned[Math.floor(Math.random()*unowned.length)];
+     S.pets.push({id:uid(),species:sp,name:sp,satiety:8,affection:30,state:"resting",workProgress:0,worked:{},atHome:true});
+     results.push("稀有寵物："+sp);st.pity=0;checkAch()}
+   else if(!unowned.length&&st.pity>=25){S.petFrag+=30;results.push("寵物碎片 +30");st.pity=0}
+   else if(Math.random()<.5){S.inv.snack++;results.push("寵物點心")}
+   else{S.petFrag+=2;results.push("寵物碎片 +2")}}
+  else{let rate=.05;if(st.pity>=35)rate=.05+(st.pity-34)*.06;if(st.pity>=50)rate=1;
+   const roll=Math.random();let rarity=roll<rate?"傳說":roll<rate+.25?"稀有":"普通";
+   if(n===10&&i===9&&!results.some(r=>r.includes("稀有")||r.includes("傳說")))rarity="稀有";
+   const items=GACHA[pool];const idx=rarity==="傳說"?4+Math.floor(Math.random()*2):rarity==="稀有"?2+Math.floor(Math.random()*2):Math.floor(Math.random()*2);
+   const item=items[idx];
+   const dup=(pool==="服裝"&&S.clothes.includes(item))||(pool==="家具"&&S.furniture.includes(item));
+   if(dup){const f=rarity==="傳說"?25:rarity==="稀有"?5:1;st.frag=(st.frag||0)+f;results.push(item+"（重複→碎片+"+f+"）")}
+   else{grantGachaItem(pool,item);results.push(rarity+"："+item)}
+   if(rarity==="傳說")st.pity=0}}
+ save();render();
+ openDlg(`<h2>抽獎結果</h2>${results.map(r=>`<div class="kv"><span>${esc(r)}</span></div>`).join("")}
+ <div class="row" style="margin-top:12px"><button class="pri grow" onclick="closeDlg()">收下</button></div>`)}
+function rollDice(){if(S.dice<=0)return;if(gainsPaused()){toast("休息期間不能冒險");return}
+ S.dice--;S.stats.rolls++;const roll=1+Math.floor(Math.random()*6);
+ const m=S.maps[S.curMap];const before=m.pos;m.pos=(m.pos+roll)%40;
+ let lapMsg="";if(before+roll>=40){m.laps++;S.coins+=15;S.inv.ing++;lapMsg="，繞完一圈 +15 金幣 +1 食材"}
+ const types=[];["食材","材料","金幣","寶箱","碎片","餐點","NPC","特殊"].forEach((t,i)=>{const nn=[8,8,6,5,4,3,3,3][i];for(let j=0;j<nn;j++)types.push(t)});
+ const order=[0,9,17,25,3,12,20,28,6,14,22,30,1,10,18,26,4,13,21,29,7,15,23,31,2,11,19,27,5,16,24,32,8,33,34,35,36,37,38,39];
+ const tile=types[order[m.pos]];const drops=MAPS[S.curMap][3];
+ const drop=drops[Math.floor(Math.random()*drops.length)];
+ let msg="擲出 "+roll+"，走到「"+tile+"」格";
+ const chestBonus=S.pets.filter(p=>p.state==="working"&&p.atHome!==false&&p.species==="貓").length*5
+   +(S.equip.equipped["飾品"]==="compass"&&!S.equip.damaged["compass"]?5:0);
+ if(tile==="食材"){S.inv.ing++;msg+="：食材 +1（"+drop+"）"}
+ else if(tile==="材料"){S.inv.mat[drop]=(S.inv.mat[drop]||0)+1;msg+="："+drop+" +1"}
+ else if(tile==="金幣"){const c=5+Math.floor(Math.random()*11);S.coins+=c;ledger("冒險金幣",c,0,"冒險");msg+="：+"+c+" 金幣"}
+ else if(tile==="寶箱"){if(Math.random()*100<70+chestBonus){const c=20+Math.floor(Math.random()*21);S.coins+=c;S.inv.ing++;msg+="：開出 "+c+" 金幣 + 食材"}else msg+="：寶箱是空的"}
+ else if(tile==="碎片"){S.inv.mat[drop]=(S.inv.mat[drop]||0)+1;msg+="："+drop+" +1"}
+ else if(tile==="餐點"){S.inv.meal++;msg+="：免費餐點 +1"}
+ else if(tile==="NPC"){const npc=NPCS[Math.floor(Math.random()*NPCS.length)];
+   if(S.cleanliness>2)S.npc.aff[npc.id]=Math.min(100,(S.npc.aff[npc.id]||0)+3);
+   msg+="：遇到"+npc.name+"，好感 +3"}
+ else{const c=10;S.coins+=c;S.inv.snack++;msg+="：特殊事件 +10 金幣 + 寵物點心"}
+ const ham=S.pets.find(p=>p.species==="倉鼠"&&p.state==="working"&&p.atHome!==false);
+ if(ham&&Math.random()<.1){S.inv.ing++;msg+="；倉鼠額外帶回食材"}
+ dayRec().gained=1;
+ S.advLog.unshift(today()+" "+msg+lapMsg);if(S.advLog.length>40)S.advLog.length=40;
+ save();render();toast(msg+lapMsg)}
+function endFocus(){const fs=S.focusSession;if(!fs)return;
+ const end=fs.pausedAt||Date.now();
+ const mins=Math.floor((end-fs.start-fs.pausedTotal)/60000);
+ S.focusSession=null;clearInterval(focusTimer);
+ if(gainsPaused()){save();render();toast("休息期間專注只記錄，不採集");return}
+ S.stats.focusMin+=mins;let total=S.focusCarry+mins;
+ const attempts=Math.floor(total/25);S.focusCarry=total%25;
+ const results=[];
+ for(let i=0;i<attempts;i++){const toolLv=S.tools[fs.type]||0;
+  const rabbit=S.pets.filter(p=>p.state==="working"&&p.atHome!==false&&p.species==="兔").length;
+  let rare=5+toolLv*3+rabbit*2+(S.buff==="gather"&&S.buffDate===today()?5:0)+(attrLv("專注")>=5?2:0);
+  rare*=expRate()===1?1:(0.5+0.5*expRate());
+  let fine=25+toolLv*5+rabbit*3;
+  const roll=Math.random()*100;
+  const tier=roll<rare?3:roll<rare+fine?2:1;
+  const mat=GATHER[fs.type][tier-1]+" ★"+tier;
+  S.inv.mat[mat]=(S.inv.mat[mat]||0)+1;S.stats.gather++;
+  results.push(fs.type+"："+mat);
+  S.records.unshift({kind:"gather",date:today(),text:fs.type+" 得到 "+mat});
+  const ham=S.pets.find(p=>p.species==="倉鼠"&&p.state==="working"&&p.atHome!==false);
+  if(ham&&Math.random()<.1){S.inv.ing++;results.push("倉鼠額外帶回食材")}}
+ if(S.records.length>200)S.records.length=200;
+ if(attempts){gain(0,attempts*5,"專注採集","專注");dayRec().gained=1}
+ save();render();
+ toast(mins+" 分鐘專注，採集 "+attempts+" 次"+(results.length?"："+results.join("、"):"（零頭累積中）"))}
+function hunt(kind){let sets=0;MOVES.forEach((m,i)=>{sets+=+document.getElementById("mv"+i).value||0});
+ const mins=+document.getElementById("huntMin").value||0;
+ if(sets<=0&&mins<=0){toast("填組數或分鐘");return}
+ const r=dayRec();r.exercise=(r.exercise||0)+1;
+ // 自動完成運動習慣
+ S.habits.filter(h=>/運動|健身|訓練/.test(h.name)).forEach(h=>{
+   S.habitLog[h.id]=S.habitLog[h.id]||{};S.habitLog[h.id][today()]="done"});
+ if(gainsPaused()){save();render();toast("休息期間運動只記錄，不打怪不發獎勵");return}
+ const elite=kind==="elite";const planned=elite?12:6;
+ const ratio=Math.min(1,sets/planned||mins/(elite?30:10));
+ const weapon=EQUIP.find(e=>e.id===S.equip.equipped["武器"]);
+ let bonus=weapon?weapon.bonus:0;if(weapon&&S.equip.damaged[weapon.id])bonus/=2;
+ const dog=S.pets.filter(p=>p.state==="working"&&p.atHome!==false&&p.species==="狗").length*5;
+ const dragon=S.pets.filter(p=>p.state==="working"&&p.atHome!==false&&p.species==="龍").length*10;
+ let coins=Math.round((elite?25:10)*ratio*(1+bonus/100+dog/100)*(S.buff==="hunt"&&S.buffDate===today()?1.1:1));
+ const mat=(elite?"精英戰利品":"小怪戰利品")+" ★"+(elite?2:1);
+ S.inv.mat[mat]=(S.inv.mat[mat]||0)+(ratio>=1?1+Math.floor(dragon/10):1);
+ let equipMsg="";
+ if(Math.random()<(elite?.03:.01)*expRate()){const pool=EQUIP.filter(e=>!S.equip.owned.includes(e.id));
+   if(pool.length){const e=pool[Math.floor(Math.random()*pool.length)];S.equip.owned.push(e.id);equipMsg="，掉落裝備："+e.name}}
+ const g=gain(coins,elite?25:12,"打怪討伐","體魄");S.stats.hunts++;
+ save();render();
+ toast("討伐"+(ratio>=1?"成功":"完成 "+Math.round(ratio*100)+"%")+"！+"+coins+" 金幣 +"+g.exp+" 經驗，"+mat+equipMsg+"，精力 +1")}
+/* ============ 備份 ============ */
+function checksum(str){let h=5381;for(let i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return h.toString(16)}
+function exportData(){const payload={app:"daylife",version:1,exportedAt:new Date().toISOString(),state:S};
+ payload.checksum=checksum(JSON.stringify(payload.state));
+ const blob=new Blob([JSON.stringify(payload,null,1)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+ a.download="每日生活養成-備份-"+today()+".json";a.click();URL.revokeObjectURL(a.href);
+ toast("備份已下載")}
+document.getElementById("importFile").addEventListener("change",ev=>{
+ const f=ev.target.files[0];if(!f)return;
+ f.text().then(txt=>{try{const p=JSON.parse(txt);
+   if(p.app!=="daylife"||!p.state)throw new Error("格式不符");
+   if(p.checksum&&p.checksum!==checksum(JSON.stringify(p.state)))throw new Error("檢查碼不符，檔案可能損壞");
+   if(!confirm("匯入將覆蓋目前資料，確定？"))return;
+   S=p.state;save();location.reload()}
+  catch(e){toast("匯入失敗："+e.message)}});
+ ev.target.value=""});
+/* commTpl 補丁 */
+const _act=act;act=function(name,a,b){if(name==="commTpl"){const c=S.commissions.find(x=>x.id===a);
+ if(c){S.templates.push({title:c.title,type:c.type,diff:c.diff,category:c.category,attr:c.attr,tags:c.tags,days:c.days});
+ save();closeDlg();toast("已存成模板")}return}_act(name,a,b)};
+/* ============ 啟動 ============ */
+runSettlement();ensureNpc();render();
+setInterval(()=>{const before=S.lastSettled;runSettlement();
+ if(before!==S.lastSettled)render()},60000);
+</script>
+</body>
+</html>
