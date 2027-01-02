@@ -1741,8 +1741,7 @@ setInterval(()=>{const before=S.lastSettled;runSettlement();
 .inv-collect-list{font-size:12px;color:var(--muted);align-self:center;overflow-wrap:anywhere}
 @media(max-width:520px){.inv-overview{gap:6px}.inv-overview>div{padding:10px}.inv-overview b{font-size:18px}.inv-food,.inv-material{gap:8px;flex-wrap:wrap}.inv-food .grow,.inv-material .grow{flex:1 1 calc(100% - 55px)}.inv-food-count{margin-left:auto}.inv-food button,.inv-material button{margin-left:auto}.inv-collection{grid-template-columns:100px minmax(0,1fr)}}
 </style>
-
-
+<script id="day24-inventory-ui">
 /* ============ DAY 2.4: inventory readability ============ */
 function bagHTML(){
  const mats=Object.entries(S.inv.mat).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
@@ -1779,8 +1778,7 @@ function bagHTML(){
   <div class="inv-collection"><div><span class="inv-collect-icon">📖</span><div><b>配方</b><small>${S.recipesOwned.length} 種</small></div></div><div class="inv-collect-list">${S.recipesOwned.length?S.recipesOwned.map(esc).join("、"):"尚未取得"}</div></div>
  </section>`;
 }
-
-
+</script>
 <style id="day25-character">
 .char-identity{display:flex;align-items:center;gap:17px;padding:17px;margin:0 0 13px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(135deg,var(--panel),var(--soft))}
 .char-avatar{width:142px;height:142px;display:grid;place-items:center;flex:none;border-radius:17px;background:rgba(124,92,214,.09);overflow:hidden}
@@ -1827,8 +1825,7 @@ function advHTML(){
 @media(max-width:520px){.adv-hero{padding:14px}.adv-stats{gap:5px}.adv-stats>div{padding:8px}.adv-stats b{font-size:17px}.adv-board{gap:2px;padding:5px}.adv-tile{border-radius:4px}.adv-board-legend{font-size:9px}.adv-roll-row{align-items:flex-start}.adv-roll-row button{padding:10px 13px}.adv-map-card{gap:7px;padding:9px}.adv-map-no{font-size:10px}}
 </style>
 
-</body>
-</html>
+
 
 <style id="day26-pet-equipment">
 /* DAY 2.6 — companion care and equipment clarity */
@@ -1947,3 +1944,5 @@ function smithHTML(){
  <section class="card"><div class="section-head"><div><h2>採集工具</h2><div class="muted" style="font-size:11px;margin-top:3px">提升探索時取得稀有材料的機會</div></div></div><div class="smith-tools">${Object.entries(TOOLS).map(([g,t])=>{const lv=S.tools[g]||0;return `<div class="smith-tool-row"><div><b>${esc(t)}</b><div class="muted" style="font-size:11px">${esc(g)} · Lv.${lv} / 3</div></div>${lv<3?`<button class="sm pri" onclick="act('toolUp','${g}')">升級 · ${[100,250,500][lv]} 金幣</button>`:`<span class="smith-tag">已滿級</span>`}</div>`}).join("")}</div></section>`;
 }
 </script>
+</body>
+</html>
