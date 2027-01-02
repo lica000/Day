@@ -197,6 +197,86 @@ dialog{border-radius:20px;border-color:var(--line)}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
 
+/* ============ DAY 2.1 experience redesign ============ */
+:root{--focus-ring:color-mix(in srgb,var(--pri) 45%,transparent)}
+#app{max-width:1120px}
+.page-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:4px 2px 14px}
+.page-intro .eyebrow{font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--pri)}
+.page-intro h1{margin:2px 0 0;font-size:25px;line-height:1.2}
+.page-intro .date{font-size:12px;color:var(--muted);white-space:nowrap}
+.dashboard-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(260px,.85fr);gap:14px;align-items:start}
+.dashboard-main,.dashboard-side{min-width:0}
+.dashboard-hero{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;padding:16px 18px;border:1px solid var(--line);border-radius:21px;background:linear-gradient(125deg,#e6def8,#f8f3ff 58%,#f9ecd9);box-shadow:var(--shadow)}
+body.dark .dashboard-hero{background:linear-gradient(125deg,#342b4b,#29243a 58%,#403347)}
+.dashboard-avatar{display:flex;align-items:end;justify-content:center;width:82px;height:96px;border-radius:17px;background:rgba(255,255,255,.48)}
+.dashboard-avatar svg{max-height:90px}.dashboard-greeting{font-size:12px;color:var(--muted);margin-bottom:3px}
+.dashboard-name{font-size:18px;font-weight:850}.dashboard-level{font-size:12px;color:var(--muted);margin-top:3px}
+.dashboard-currency{text-align:right;white-space:nowrap;font-size:13px;font-weight:800}.dashboard-xp{margin-top:9px}.dashboard-xp .bar{height:8px}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}.section-head h2{margin:0}
+.metric-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.metric{padding:11px 12px;border:1px solid var(--line);border-radius:14px;background:var(--cream);min-width:0}
+.metric .metric-top{display:flex;justify-content:space-between;gap:5px;font-size:12px;color:var(--muted)}.metric strong{display:block;font-size:18px;margin-top:3px}
+.quick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.quick-action{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:76px;padding:9px 5px;border:1px solid var(--line);border-radius:14px;background:var(--cream);color:var(--ink);font-size:11px}
+.quick-action .qic{font-size:21px;line-height:1}.task-card{padding:14px 16px}.task-card .task{padding:11px 0}.task-empty{padding:18px 10px;text-align:center;color:var(--muted);font-size:13px}
+.task-empty b{display:block;color:var(--ink);font-size:14px;margin-bottom:3px}.progress-line{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--muted)}.progress-line .bar{flex:1}
+.event-line{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.event-line:last-child{border:0}
+.event-time{width:52px;flex:none;font-size:12px;font-weight:800;color:var(--pri)}.event-dot{width:7px;height:7px;border-radius:50%;background:var(--gold);flex:none}
+.board-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}.board-summary .metric strong{font-size:20px}
+.filter-label{font-size:11px;font-weight:800;color:var(--muted);margin:12px 2px 6px}
+.habit-today{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.habit-today-item{display:flex;align-items:center;gap:9px;padding:10px;border:1px solid var(--line);border-radius:13px;background:var(--cream);min-width:0}
+.habit-today-item .chk{width:27px;height:27px}.habit-today-item .grow{font-size:12px;font-weight:650;overflow-wrap:anywhere}
+.town-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.town-action{display:flex;align-items:center;gap:12px;padding:14px;text-align:left;min-height:78px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink)}
+.town-action .town-ic{font-size:25px}.town-action b{display:block}.town-action small{display:block;color:var(--muted);font-size:11px;font-weight:400;margin-top:3px}
+@media(max-width:760px){.dashboard-grid{grid-template-columns:1fr;gap:0}.dashboard-side{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.dashboard-side>.card{min-width:0}.dashboard-side>.card:first-child{grid-column:1/-1}}
+@media(max-width:520px){#app{width:calc(100% - 20px);padding-top:10px;padding-bottom:108px}.page-intro{margin:2px 2px 10px}.page-intro h1{font-size:22px}
+.dashboard-hero{grid-template-columns:62px minmax(0,1fr);gap:10px;padding:12px;border-radius:17px}.dashboard-avatar{width:62px;height:78px}.dashboard-avatar svg{max-height:74px}
+.dashboard-currency{grid-column:2;text-align:left;margin-top:-5px}.metric{padding:9px}.metric strong{font-size:16px}.quick-grid{gap:6px}.quick-action{min-height:68px;font-size:10px}
+.dashboard-side{display:block}.habit-today{grid-template-columns:1fr}.town-actions{gap:8px}.town-action{padding:11px;min-height:72px}.cal div{min-height:42px;padding:4px 2px;font-size:11px}.tabs{margin:7px 0;max-width:100%}.task{gap:8px}.reward{font-size:11px}}
+@media(min-width:761px){#nav{width:min(calc(100% - 40px),680px)}.dashboard-main>.card,.dashboard-side>.card{margin-top:12px}}
+
+/* ============ DAY 2.1 experience redesign ============ */
+:root{--focus-ring:color-mix(in srgb,var(--pri) 45%,transparent)}
+#app{max-width:1120px}
+.page-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:4px 2px 14px}
+.page-intro .eyebrow{font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--pri)}
+.page-intro h1{margin:2px 0 0;font-size:25px;line-height:1.2}
+.page-intro .date{font-size:12px;color:var(--muted);white-space:nowrap}
+.dashboard-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(260px,.85fr);gap:14px;align-items:start}
+.dashboard-main,.dashboard-side{min-width:0}
+.dashboard-hero{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;padding:16px 18px;border:1px solid var(--line);border-radius:21px;background:linear-gradient(125deg,#e6def8,#f8f3ff 58%,#f9ecd9);box-shadow:var(--shadow)}
+body.dark .dashboard-hero{background:linear-gradient(125deg,#342b4b,#29243a 58%,#403347)}
+.dashboard-avatar{display:flex;align-items:end;justify-content:center;width:82px;height:96px;border-radius:17px;background:rgba(255,255,255,.48)}
+.dashboard-avatar svg{max-height:90px}.dashboard-greeting{font-size:12px;color:var(--muted);margin-bottom:3px}
+.dashboard-name{font-size:18px;font-weight:850}.dashboard-level{font-size:12px;color:var(--muted);margin-top:3px}
+.dashboard-currency{text-align:right;white-space:nowrap;font-size:13px;font-weight:800}.dashboard-xp{margin-top:9px}.dashboard-xp .bar{height:8px}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}.section-head h2{margin:0}
+.metric-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.metric{padding:11px 12px;border:1px solid var(--line);border-radius:14px;background:var(--cream);min-width:0}
+.metric .metric-top{display:flex;justify-content:space-between;gap:5px;font-size:12px;color:var(--muted)}.metric strong{display:block;font-size:18px;margin-top:3px}
+.quick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.quick-action{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:76px;padding:9px 5px;border:1px solid var(--line);border-radius:14px;background:var(--cream);color:var(--ink);font-size:11px}
+.quick-action .qic{font-size:21px;line-height:1}.task-card{padding:14px 16px}.task-card .task{padding:11px 0}.task-empty{padding:18px 10px;text-align:center;color:var(--muted);font-size:13px}
+.task-empty b{display:block;color:var(--ink);font-size:14px;margin-bottom:3px}.progress-line{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--muted)}.progress-line .bar{flex:1}
+.event-line{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.event-line:last-child{border:0}
+.event-time{width:52px;flex:none;font-size:12px;font-weight:800;color:var(--pri)}.event-dot{width:7px;height:7px;border-radius:50%;background:var(--gold);flex:none}
+.board-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}.board-summary .metric strong{font-size:20px}
+.filter-label{font-size:11px;font-weight:800;color:var(--muted);margin:12px 2px 6px}
+.habit-today{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.habit-today-item{display:flex;align-items:center;gap:9px;padding:10px;border:1px solid var(--line);border-radius:13px;background:var(--cream);min-width:0}
+.habit-today-item .chk{width:27px;height:27px}.habit-today-item .grow{font-size:12px;font-weight:650;overflow-wrap:anywhere}
+.town-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.town-action{display:flex;align-items:center;gap:12px;padding:14px;text-align:left;min-height:78px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink)}
+.town-action .town-ic{font-size:25px}.town-action b{display:block}.town-action small{display:block;color:var(--muted);font-size:11px;font-weight:400;margin-top:3px}
+@media(max-width:760px){.dashboard-grid{grid-template-columns:1fr;gap:0}.dashboard-side{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.dashboard-side>.card{min-width:0}.dashboard-side>.card:first-child{grid-column:1/-1}}
+@media(max-width:520px){#app{width:calc(100% - 20px);padding-top:10px;padding-bottom:108px}.page-intro{margin:2px 2px 10px}.page-intro h1{font-size:22px}
+.dashboard-hero{grid-template-columns:62px minmax(0,1fr);gap:10px;padding:12px;border-radius:17px}.dashboard-avatar{width:62px;height:78px}.dashboard-avatar svg{max-height:74px}
+.dashboard-currency{grid-column:2;text-align:left;margin-top:-5px}.metric{padding:9px}.metric strong{font-size:16px}.quick-grid{gap:6px}.quick-action{min-height:68px;font-size:10px}
+.dashboard-side{display:block}.habit-today{grid-template-columns:1fr}.town-actions{gap:8px}.town-action{padding:11px;min-height:72px}.cal div{min-height:42px;padding:4px 2px;font-size:11px}.tabs{margin:7px 0;max-width:100%}.task{gap:8px}.reward{font-size:11px}}
+@media(min-width:761px){#nav{width:min(calc(100% - 40px),680px)}.dashboard-main>.card,.dashboard-side>.card{margin-top:12px}}
+
 </style>
 </head>
 <body>
@@ -470,7 +550,7 @@ function todayLists(){const t=today();
  const act=S.commissions.filter(c=>commVisible(c,t)&&!commDoneToday(c));
  const score=c=>{let s=0;if(c.due&&c.due<t)s+=1000+(parseD(t)-parseD(c.due))/864e5*10;
    else if(c.due===t)s+=500;else if(c.due&&c.due<=addDays(t,S.settings.nearDays))s+=200;
-   if(c.urgent)s+=60;if(c.important)s+=40;s+="SABCD".indexOf(c.diff||"C")*-2;return s};
+   if(c.urgent)s+=60;if(c.important)s+=40;s += "SABCD".indexOf(c.diff||"C") * -2;return s};
  const sorted=[...act].sort((a,b)=>score(b)-score(a));
  const pri=sorted.filter(c=>(c.due&&c.due<=addDays(t,S.settings.nearDays))||c.urgent||c.important).slice(0,S.settings.todayCount);
  const rest=sorted.filter(c=>!pri.includes(c));
@@ -1378,6 +1458,58 @@ function charHTML(){const lp=levelProg(S.exp);
   <button style="margin-top:10px" onclick="go('town','gacha')">探索裝飾與收藏</button>
  </div>`;
 }
+
+
+/* DAY 2.1 screen composition: presentation-only; existing data/actions retained. */
+function todayHTML(){
+ const t=today(),lp=levelProg(S.exp),{pri,rest,done}=todayLists();
+ const events=S.events.filter(e=>e.date===t).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+ const scheduled=S.habits.filter(h=>h.days.includes(parseD(t).getDay()));
+ const hlog=S.habitLog||{};const hdone=scheduled.filter(h=>(hlog[h.id]||{})[t]==='done').length;
+ const total=pri.length+rest.length+done.length,complete=done.length;
+ const next=events[0];
+ return topbar('今天')+`<div class="page-intro"><div><div class="eyebrow">YOUR DAILY QUEST</div><h1>今天，慢慢來就好。</h1></div><div class="date">${fmtD(t)}</div></div>
+ <section class="dashboard-hero"><div class="dashboard-avatar">${charSVG(88)}</div><div><div class="dashboard-greeting">冒險者，歡迎回來</div><div class="dashboard-name">${esc(S.profile.name)}</div><div class="dashboard-level">Lv.${lp.lv} · ${lp.cur} / ${lp.need} EXP</div><div class="dashboard-xp"><div class="bar"><i style="width:${Math.min(100,Math.round(lp.cur/lp.need*100))}%"></i></div></div></div><div class="dashboard-currency"><span class="coin">● ${S.coins}</span><div class="muted">金幣</div></div></section>
+ <div class="dashboard-grid"><div class="dashboard-main">
+ <div class="card"><div class="section-head"><h2>今日進度</h2><span class="muted">完成不必追求滿分</span></div><div class="progress-line"><b>${complete}/${total}</b><div class="bar"><i style="width:${total?complete/total*100:0}%;background:var(--green)"></i></div><b>${total?Math.round(complete/total*100):0}%</b></div><div class="metric-grid" style="margin-top:11px"><div class="metric"><div class="metric-top">🍽 飽食</div><strong>${S.satiety}<small class="muted"> / 10</small></strong></div><div class="metric"><div class="metric-top">⚡ 精力</div><strong>${energyOf()}<small class="muted"> / 5</small></strong></div><div class="metric"><div class="metric-top">✦ 清潔</div><strong>${S.cleanliness}<small class="muted"> / 5</small></strong></div></div></div>
+ <div class="card task-card"><div class="section-head"><h2>今日優先任務</h2><button class="sm pri" onclick="act('commNew')">＋ 新增</button></div>${pri.length?pri.map(taskRow).join(''):'<div class="task-empty"><b>目前沒有優先任務</b>可以先休息，或新增一件想完成的小事。</div>'}${done.length?`<details><summary>已完成 ${done.length} 項</summary>${done.map(taskRow).join('')}</details>`:''}</div>
+ <div class="card task-card"><div class="section-head"><h2>其他待辦</h2><button class="sm ghost" onclick="go('board')">全部任務 ›</button></div>${rest.length?rest.slice(0,5).map(taskRow).join(''):'<div class="task-empty">沒有其他待辦。</div>'}${rest.length>5?`<button class="sm ghost" onclick="go('board')">還有 ${rest.length-5} 項，查看全部</button>`:''}</div>
+ </div><aside class="dashboard-side">
+ <div class="card"><div class="section-head"><h2>快速入口</h2></div><div class="quick-grid"><button class="quick-action" onclick="act('commNew')"><span class="qic">＋</span>新增任務</button><button class="quick-action" onclick="act('eventNew')"><span class="qic">▦</span>新增日程</button><button class="quick-action" onclick="act('habitNew')"><span class="qic">✦</span>新增習慣</button><button class="quick-action" onclick="go('town','focus')"><span class="qic">⏳</span>開始專注</button></div></div>
+ <div class="card"><div class="section-head"><h2>今天的習慣</h2><button class="sm ghost" onclick="go('habits')">查看 ›</button></div><div class="progress-line"><b>${hdone}/${scheduled.length}</b><div class="bar"><i style="width:${scheduled.length?hdone/scheduled.length*100:0}%;background:var(--green)"></i></div></div>${scheduled.length?scheduled.slice(0,5).map(h=>`<div class="habit-today-item" style="margin-top:7px"><button class="chk ${(hlog[h.id]||{})[t]==='done'?'done':''}" onclick="act('habitCell','${h.id}','${t}')">${(hlog[h.id]||{})[t]==='done'?'✓':''}</button><span class="grow">${esc(h.name)}</span></div>`).join(''):'<div class="task-empty">今天沒有排定的習慣。</div>'}</div>
+ <div class="card"><div class="section-head"><h2>接下來的日程</h2><button class="sm ghost" onclick="go('cal')">日曆 ›</button></div>${events.length?events.slice(0,4).map(e=>`<div class="event-line"><span class="event-time">${e.time||'全天'}</span><span class="event-dot"></span><span class="grow">${esc(e.title)}${e.place?`<div class="muted">${esc(e.place)}</div>`:''}</span><button class="sm ghost" onclick="act('eventEdit','${e.id}')">⋯</button></div>`).join(''):'<div class="task-empty">今天還沒有安排。<button class="sm" onclick="act(\'eventNew\')">新增日程</button></div>'}</div>
+ <div class="card"><div class="section-head"><h2>生活紀錄</h2><button class="sm ghost" onclick="go('habits')">紀錄 ›</button></div><div class="kv"><span>💧 喝水 ${dayRec().water} / ${S.settings.waterGoal} ml</span><span><button class="sm" onclick="act('water',100)">+100</button> <button class="sm" onclick="act('water',250)">+250</button></span></div><div class="kv"><span>🌙 睡眠 ${dayRec().sleep?dayRec().sleep.hours+' 小時':'未記錄'}</span><button class="sm" onclick="act('sleep')">記錄</button></div><div class="kv"><span>🎲 冒險骰子 ${S.dice} 次</span><button class="sm" onclick="go('town','adv')">冒險</button></div></div>
+ </aside></div>`;
+}
+function boardHTML(){
+ const filters=['全部','懸賞','每日','週期','計次',...S.categories];let list=S.commissions.filter(c=>c.status==='active');
+ if(view.boardFilter!=='全部'){if(['懸賞','每日','週期','計次'].includes(view.boardFilter))list=list.filter(c=>c.type===view.boardFilter);else list=list.filter(c=>c.category===view.boardFilter)}
+ if(view.boardView==='到期日')list.sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999'));
+ if(view.boardView==='屬性')list.sort((a,b)=>(a.attr||'').localeCompare(b.attr||''));
+ const overdue=list.filter(c=>c.due&&c.due<today()&&c.type!=='每日').length,urgent=list.filter(c=>c.urgent).length;
+ const paused=S.commissions.filter(c=>c.status==='paused');
+ const body=view.boardView==='四象限'?['重要且緊急','重要不緊急','緊急不重要','不重要不緊急'].map((q,i)=>{const a=list.filter(c=>((c.important?0:2)+(c.urgent?0:1))===i);return `<section class="card"><div class="section-head"><h2>${q}</h2><span class="muted">${a.length} 項</span></div>${a.length?a.map(taskRow).join(''):'<div class="task-empty">這裡目前是空的</div>'}</section>`}).join(''):`<section class="card task-card">${list.length?list.map(taskRow).join(''):'<div class="task-empty"><b>沒有符合條件的任務</b>換個分類，或新增一張委託。</div>'}</section>`;
+ return topbar('任務',`<button class="iconbtn" onclick="act('commNew')" aria-label="新增任務">＋</button>`)+`<div class="page-intro"><div><div class="eyebrow">QUEST BOARD</div><h1>任務清單</h1></div><div class="date">${S.commissions.filter(c=>c.status==='active').length} 張進行中</div></div><div class="board-summary"><div class="metric"><div class="metric-top">全部任務</div><strong>${S.commissions.filter(c=>c.status==='active').length}</strong></div><div class="metric"><div class="metric-top">逾期</div><strong style="color:${overdue?'var(--red)':'var(--ink)'}">${overdue}</strong></div><div class="metric"><div class="metric-top">緊急</div><strong>${urgent}</strong></div></div><div class="filter-label">依類型／分類篩選</div><div class="tabs">${filters.map(f=>`<button class="${view.boardFilter===f?'on':''}" onclick="view.boardFilter='${esc(f)}';render()">${esc(f)}</button>`).join('')}</div><div class="filter-label">顯示方式</div><div class="tabs">${['盒子','四象限','屬性','到期日'].map(v=>`<button class="${view.boardView===v?'on':''}" onclick="view.boardView='${v}';render()">${v}</button>`).join('')}<button onclick="act('templates')">模板</button><button onclick="act('categories')">分類</button></div>${body}${paused.length?`<details class="card"><summary>暫停中的任務（${paused.length}）</summary>${paused.map(taskRow).join('')}</details>`:''}<button class="pri" style="width:100%;padding:13px" onclick="act('commNew')">＋ 新增任務</button>`;
+}
+function calHTML(){
+ const d=parseD(view.calDate),modes=[['month','月'],['week','週'],['day','日'],['agenda','清單']];let body='';
+ if(view.calMode==='month'){const first=new Date(d.getFullYear(),d.getMonth(),1),start=new Date(first);start.setDate(1-((first.getDay()-S.settings.weekStart+7)%7));let cells='';
+ for(let i=0;i<42;i++){const cur=new Date(start);cur.setDate(start.getDate()+i);const ds=dstr(cur),ev=S.events.filter(e=>e.date===ds).length,cm=S.commissions.filter(c=>c.due===ds&&c.status==='active').length;cells+=`<div class="${cur.getMonth()!==d.getMonth()?'out':''} ${ds===view.calDate?'sel':''}" onclick="view.calDate='${ds}';render()"><b>${cur.getDate()}</b>${ev||cm?`<span class="dot" title="${ev} 個事件、${cm} 個任務"></span>`:''}</div>`}
+ body=`<div class="row"><button class="ghost" onclick="calMove(-1)">‹</button><h2 class="grow" style="text-align:center">${d.getFullYear()} 年 ${d.getMonth()+1} 月</h2><button class="ghost" onclick="calMove(1)">›</button></div><div class="cal">${Array.from({length:7},(_,i)=>`<div style="min-height:0;background:none;border:0;text-align:center;cursor:default" class="muted">${'日一二三四五六'[(i+S.settings.weekStart)%7]}</div>`).join('')}${cells}</div><div class="calendar-legend"><span>有事件／到期任務</span></div>`;
+ }else if(view.calMode==='week'){const start=parseD(view.calDate);start.setDate(start.getDate()-((start.getDay()-S.settings.weekStart+7)%7));body=[0,1,2,3,4,5,6].map(i=>{const x=new Date(start);x.setDate(start.getDate()+i);const ds=dstr(x);return `<h3>${fmtD(ds)}${ds===today()?' · 今天':''}</h3>${dayItems(ds)}`}).join('')}
+ else if(view.calMode==='day'){body=`<div class="row"><button class="ghost" onclick="view.calDate=addDays(view.calDate,-1);render()">‹</button><h2 class="grow" style="text-align:center">${fmtD(view.calDate)}</h2><button class="ghost" onclick="view.calDate=addDays(view.calDate,1);render()">›</button></div>${dayItems(view.calDate)}`}
+ else{const days=[...new Set([...S.events.map(e=>e.date),...S.commissions.filter(c=>c.due&&c.status==='active').map(c=>c.due)])].filter(x=>x>=today()).sort().slice(0,45);body=days.length?days.map(ds=>`<h3>${fmtD(ds)}</h3>${dayItems(ds)}`).join(''):'<div class="task-empty">近期沒有排定的事件或到期任務。</div>'}
+ return topbar('日程',`<button class="iconbtn" onclick="act('eventNew')" aria-label="新增日程">＋</button>`)+`<div class="page-intro"><div><div class="eyebrow">PLANNER</div><h1>日程安排</h1></div><button class="sm" onclick="view.calDate=today();view.calMode='day';render()">回到今天</button></div><div class="tabs">${modes.map(([k,n])=>`<button class="${view.calMode===k?'on':''}" onclick="view.calMode='${k}';render()">${n}</button>`).join('')}</div><div class="card">${body}</div>`;
+}
+function habitsHTML(){
+ const t=today(),days=[];for(let i=view.habitDays-1;i>=0;i--)days.push(addDays(t,-i));const wd=parseD(t).getDay(),ws=addDays(t,-((wd-S.settings.weekStart+7)%7));let sched=0,doneW=0;
+ S.habits.forEach(h=>{for(let i=0;i<7;i++){const ds=addDays(ws,i);if(ds<=t&&h.days.includes(parseD(ds).getDay())){sched++;if((S.habitLog[h.id]||{})[ds]==='done')doneW++}}});const pct=sched?Math.round(doneW/sched*100):0;
+ const head=days.map(ds=>{const d=parseD(ds);return `<th>${d.getMonth()+1}/${d.getDate()}<br>${'日一二三四五六'[d.getDay()]}</th>`}).join('');
+ const rows=S.habits.map(h=>{const log=S.habitLog[h.id]||{},total=Object.values(log).filter(v=>v==='done').length;const cells=days.map(ds=>{const v=log[ds],scheduled=h.days.includes(parseD(ds).getDay());return `<td><button class="cell ${v==='done'?'done':v==='skip'?'skip':''} ${ds===t?'today':''}" style="${scheduled?'':'opacity:.3'}" onclick="act('habitCell','${h.id}','${ds}')" aria-label="${esc(h.name)} ${ds}">${v==='done'?'✓':v==='skip'?'–':''}</button></td>`}).join('');return `<tr><td class="nm"><button class="chk ${log[t]==='done'?'done':''}" style="width:20px;height:20px;vertical-align:-4px" onclick="act('habitCell','${h.id}','${t}')">${log[t]==='done'?'✓':''}</button> ${esc(h.name)}<div class="muted">${h.target?esc(h.target+' '+(h.unit||''))+' · ':''}累計 ${total} 次</div><button class="sm ghost" onclick="act('habitEdit','${h.id}')">編輯</button><button class="sm ghost" onclick="act('habitSkip','${h.id}')">跳過</button></td>${cells}</tr>`}).join('');
+ const todayList=S.habits.filter(h=>h.days.includes(parseD(t).getDay()));
+ return topbar('習慣',`<button class="iconbtn" onclick="act('habitNew')" aria-label="新增習慣">＋</button>`)+`<div class="page-intro"><div><div class="eyebrow">SMALL STEPS</div><h1>習慣養成</h1></div><div class="date">${fmtD(t)}</div></div><div class="card"><div class="section-head"><h2>本週紀錄</h2><b>${pct}%</b></div><div class="progress-line"><span>${doneW} / ${sched} 次</span><div class="bar"><i style="width:${pct}%;background:var(--green)"></i></div></div></div><div class="card"><div class="section-head"><h2>今天要做的事</h2><span class="muted">${todayList.length} 個排定習慣</span></div>${todayList.length?`<div class="habit-today">${todayList.map(h=>{const done=(S.habitLog[h.id]||{})[t]==='done';return `<div class="habit-today-item"><button class="chk ${done?'done':''}" onclick="act('habitCell','${h.id}','${t}')">${done?'✓':''}</button><span class="grow">${esc(h.name)}</span><button class="sm ghost" onclick="act('habitEdit','${h.id}')">⋯</button></div>`}).join('')}</div>`:'<div class="task-empty">今天沒有排定習慣。可以休息，也可以新增一個。</div>'}</div><div class="filter-label">歷史紀錄</div><div class="tabs">${[14,28,105].map(n=>`<button class="${view.habitDays===n?'on':''}" onclick="view.habitDays=${n};render()">${n===105?'15 週':n+' 天'}</button>`).join('')}</div>${S.habits.length?`<div class="hwrap"><table class="habits"><tr><th class="nm">習慣</th>${head}</tr>${rows}</table></div>`:'<div class="card task-empty">還沒有建立習慣。</div>'}<div class="card"><div class="section-head"><h2>生活紀錄</h2></div><div class="kv"><span>💧 喝水 ${dayRec().water} / ${S.settings.waterGoal} ml</span><span><button class="sm" onclick="act('water',100)">+100</button> <button class="sm" onclick="act('water',250)">+250</button> <button class="sm" onclick="act('waterCustom')">自訂</button></span></div><div class="kv"><span>🌙 睡眠 ${dayRec().sleep?dayRec().sleep.hours+' 小時':'未記錄'}</span><button class="sm" onclick="act('sleep')">記錄</button></div><div class="kv"><span>⚔ 運動打怪</span><button class="sm" onclick="go('town','hunt')">前往</button></div><div class="kv"><span>⛏ 專注採集</span><button class="sm" onclick="go('town','focus')">前往</button></div></div>`;
+}
+function townHTML(){const sub=view.sub;if(sub)return facilityHTML(sub);const map=MAPS[S.curMap];const items=[['guild','🏰','公會','每日委託與冒險者情報'],['shop','🛍','商店街','補給、道具與獎勵兌換'],['canteen','🍲','食堂','料理與飽食管理'],['inn','🛏','旅館','休息與長假'],['smith','⚒','鐵匠鋪','裝備、修理與強化'],['gacha','🎁','抽獎屋','服裝、家具與收藏']];return topbar('冒險者之里')+`<div class="page-intro"><div><div class="eyebrow">ADVENTURE HUB</div><h1>冒險者之里</h1></div><span class="coin">● ${S.coins}</span></div><div class="town">${townSVG()}${items.map((a,i)=>`<button class="tlabel" style="left:${[50,76,22,78,24,50][i]}%;top:${[26,40,42,66,70,84][i]}%" onclick="go('town','${a[0]}')">${a[2]}</button>`).join('')}</div><button class="card" style="width:100%;text-align:left;display:flex;align-items:center;gap:12px;margin-top:13px" onclick="go('town','adv')"><span style="font-size:28px">🎲</span><span class="grow"><b>前往冒險地圖</b><br><span class="muted">第 ${S.curMap+1} 地圖 · ${map[0]} · 骰子 ${S.dice} 次</span></span><b>›</b></button><div class="town-actions"><button class="town-action" onclick="go('town','focus')"><span class="town-ic">⏳</span><span><b>專注採集</b><small>投入時間，累積資源</small></span></button><button class="town-action" onclick="go('town','hunt')"><span class="town-ic">⚔</span><span><b>運動打怪</b><small>完成活動獲得獎勵</small></span></button>${items.map(a=>`<button class="town-action" onclick="go('town','${a[0]}')"><span class="town-ic">${a[1]}</span><span><b>${a[2]}</b><small>${a[3]}</small></span></button>`).join('')}</div>`;}
 
 /* commTpl 補丁 */
 const _act=act;act=function(name,a,b){if(name==="commTpl"){const c=S.commissions.find(x=>x.id===a);
