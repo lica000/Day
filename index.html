@@ -331,6 +331,36 @@ button:focus-visible{outline-offset:2px}
  .facility-page{max-width:900px;margin:0 auto}
 }
 
+
+/* DAY 2.3 — task cards, clearer hierarchy and touch targets */
+.task{display:grid;grid-template-columns:34px minmax(0,1fr) auto 34px;align-items:center;gap:10px;padding:12px 10px;margin:7px 0;border:1px solid var(--line);border-radius:14px;background:var(--card);transition:border-color .15s,background .15s}
+.task:has(.chk.done){background:color-mix(in srgb,var(--green) 5%,var(--card));border-color:color-mix(in srgb,var(--green) 28%,var(--line))}
+.task .chk{width:30px;height:30px;min-width:30px;border-radius:10px;font-size:14px}
+.task-main{min-width:0;display:flex;flex-direction:column;gap:6px}
+.task-titleline{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.task-title{font-size:13px;font-weight:780;line-height:1.4;overflow-wrap:anywhere}
+.task-meta{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.task-chip{font-size:10px;line-height:1.5;padding:2px 7px;border-radius:7px;background:var(--cream);color:var(--muted);border:1px solid var(--line)}
+.task-chip.overdue{color:var(--red);background:color-mix(in srgb,var(--red) 8%,var(--card));border-color:color-mix(in srgb,var(--red) 25%,var(--line));font-weight:800}
+.task-reward{display:flex;flex-direction:column;gap:3px;align-items:flex-end;white-space:nowrap;font-size:11px}
+.task-reward .coin,.task-reward .xp{font-size:11px}
+.task-edit{width:32px;height:32px;border-radius:9px;display:grid;place-items:center}
+.task-subprogress{height:4px;border-radius:8px;background:var(--line);overflow:hidden;width:min(100%,180px)}
+.task-subprogress i{display:block;height:100%;background:var(--green)}
+.board-summary .metric{min-width:0}
+.board-section-label{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:17px 2px 7px;font-size:12px;font-weight:850;color:var(--muted)}
+.board-section-label span{font-weight:500;font-size:11px}
+.tabs{scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+@media(max-width:520px){
+ .task{grid-template-columns:32px minmax(0,1fr) 32px;gap:8px;padding:11px 9px}
+ .task-reward{grid-column:2;grid-row:2;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px}
+ .task-edit{grid-column:3;grid-row:1;align-self:start}
+ .task-main{grid-column:2;grid-row:1}
+ .task .chk{grid-column:1;grid-row:1}
+ .task-reward .coin,.task-reward .xp{font-size:10px}
+}
+
 </style>
 </head>
 <body>
@@ -716,22 +746,26 @@ function charHTML(){const lp=levelProg(S.exp);
    return (50+r*Math.cos(ang)).toFixed(1)+","+(50+r*Math.sin(ang)).toFixed(1)}).join(" ");
  const eqSlots=["武器","鞋","背包","飾品","廚具"];
  return topbar("角色")+nav+
- `<div class="hero"><div class="hero-in">${charSVG(150)}
- <div class="lvbox"><b style="font-size:17px">Lv.${lp.lv}</b> ${esc(S.profile.name)}<br>
- <div class="bar" style="margin:5px 0"><i style="width:${Math.round(lp.cur/lp.need*100)}%"></i></div>
- <span class="small">EXP ${lp.cur}/${lp.need}</span><br><span class="coin">● ${S.coins} 金幣</span><br>
- <span class="small">倒下 ${S.faints} 次</span></div></div></div>
+ `<section class="char-identity">
+  <div class="char-avatar">${charSVG(132)}</div>
+  <div class="char-identity-info"><div class="char-eyebrow">YOUR ADVENTURER</div>
+   <div class="char-name">${esc(S.profile.name)}</div>
+   <div class="char-level">LEVEL <b>${lp.lv}</b></div>
+   <div class="char-exp"><div class="char-exp-track"><i style="width:${Math.round(lp.cur/lp.need*100)}%"></i></div><small>${lp.cur} / ${lp.need} EXP</small></div>
+   <div class="char-wallet"><span>◉ ${S.coins} 金幣</span><span>倒下 ${S.faints} 次</span></div>
+  </div>
+ </section>
  ${statusCard()}
  <div class="card"><h2>屬性</h2><div class="row">
  <svg width="130" height="130" viewBox="0 0 100 100"><polygon points="${ATTRS.map((a,i)=>{const ang=-Math.PI/2+i*2*Math.PI/5;return (50+42*Math.cos(ang)).toFixed(1)+","+(50+42*Math.sin(ang)).toFixed(1)}).join(" ")}" fill="none" stroke="var(--line)"/>
  <polygon points="${radar}" fill="rgba(124,92,214,.35)" stroke="var(--pri)"/></svg>
  <div class="grow">${ATTRS.map(a=>`<div class="kv"><span>${a}</span><b>Lv.${attrLv(a)}</b></div>`).join("")}</div></div>
  <div class="muted">門檻：體魄5 進階怪 · 專注5 採集加成 · 知識5 高級配方 · 創作5 裝飾合成 · 生活5 商店/旅館折扣</div></div>
- <div class="card"><h2>裝備</h2><div class="grid3">${eqSlots.map(slot=>{const id=S.equip.equipped[slot];
-   const e=EQUIP.find(x=>x.id===id);return `<div class="shopitem" style="text-align:center"><div class="muted">${slot}</div><b>${e?esc(e.name):"—"}</b>${id&&S.equip.damaged[id]?'<div class="small" style="color:var(--red)">損壞（效果減半）</div>':""}</div>`}).join("")}</div>
- <button style="margin-top:8px" onclick="go('town','smith')">去鐵匠鋪</button></div>
- <div class="card"><h2>寵物</h2>${S.pets.length?S.pets.map(p=>`<div class="kv"><span>${esc(p.name)}（${p.species}）</span><span class="muted">${p.atHome===false?"食堂打工中":p.state==="working"?"工作中":"休息中"} · 飽食 ${p.satiety}/8</span></div>`).join(""):'<div class="muted">還沒有寵物。基本領養 300 金幣。</div>'}
- <button style="margin-top:8px" onclick="view.sub='pets';render()">管理寵物</button></div>
+ <section class="card char-equipment"><div class="section-head"><div><div class="char-eyebrow">CURRENT LOADOUT</div><h2>裝備配置</h2></div><button class="sm" onclick="go('town','smith')">鐵匠鋪 ↗</button></div>
+ <div class="char-equip-grid">${eqSlots.map(slot=>{const id=S.equip.equipped[slot];const e=EQUIP.find(x=>x.id===id);
+ return `<div class="char-equip-slot"><span>${slot}</span><div class="char-equip-symbol">${slot==="武器"?"⚔":slot==="鞋"?"🥾":slot==="背包"?"🎒":slot==="飾品"?"✧":"🍳"}</div><b>${e?esc(e.name):"尚未裝備"}</b>${id&&S.equip.damaged[id]?'<small class="char-damaged">耐久損壞 · 效果減半</small>':'<small class="muted">'+(e?'已裝備':'空裝備欄')+'</small>'}</div>`}).join("")}</div></section>
+ <section class="card char-pets"><div class="section-head"><div><div class="char-eyebrow">YOUR COMPANIONS</div><h2>同行夥伴</h2></div><button class="sm" onclick="view.sub='pets';render()">管理寵物 ↗</button></div>
+ ${S.pets.length?`<div class="char-pet-list">${S.pets.slice(0,4).map(p=>`<div class="char-pet-row">${petSVG(p.species,48)}<div class="grow"><b>${esc(p.name)}</b><small>${esc(p.species)} · ${p.atHome===false?"食堂打工中":p.state==="working"?"工作中":"休息中"}</small></div><div class="char-pet-meter"><span>飽食</span><b>${p.satiety}/8</b><i><em style="width:${Math.max(0,Math.min(100,p.satiety/8*100))}%"></em></i></div></div>`).join("")}</div>${S.pets.length>4?`<div class="muted char-more">還有 ${S.pets.length-4} 隻夥伴</div>`:""}`:'<div class="char-no-pet"><span>🐾</span><b>還沒有同行夥伴</b><small>領養寵物，讓冒險旅程多一位夥伴。</small><button class="sm pri" onclick="view.sub=\'pets\';render()">前往領養</button></div>'}</section>
  <div class="card"><h2>房間</h2><div style="background:linear-gradient(180deg,#f7e8d0,#e8d0ae);border-radius:14px;padding:12px;display:flex;align-items:flex-end;gap:10px;min-height:110px">
  ${charSVG(86)}${S.pets.filter(p=>p.atHome!==false).slice(0,4).map(p=>petSVG(p.species,46)).join("")}
  <span class="muted">${S.furniture.length?"家具："+S.furniture.map(esc).join("、"):"還沒有家具"}</span></div>
@@ -915,7 +949,7 @@ function advHTML(){const map=MAPS[S.curMap];const pos=S.maps[S.curMap].pos;
   if(i===undefined){grid+=x===5&&y===5?`<div class="tile" style="background:none;border:0;font-size:11px"><b>${map[0]}</b><span class="muted">第 ${S.maps[S.curMap].laps+1} 圈</span></div>`:'<div></div>';continue}
   grid+=`<div class="tile ${i===pos?"here":""}"><span class="e">${i===pos?"☺":icons[tiles[i]]}</span>${tiles[i]}</div>`}
  return facHead("冒險")+`
- <div class="card"><div class="row"><b class="grow">${map[0]}</b><span class="muted">掉落：${map[3].join("、")}</span></div>
+ <div class="card"><div class="row"><b class="grow">${map[0]}</b><span class="muted">掉落：${mapDrops(map).join("、")}</span></div>
  <div class="board" style="margin-top:8px">${grid}</div>
  <div class="row" style="margin-top:10px"><span class="grow">🎲 可擲 ${S.dice} 次 · 剩餘 ${S.stepsLeft} 步</span>
  <button class="pri" onclick="act('roll')" ${S.dice?"":"disabled"}>擲骰</button></div>
@@ -1355,7 +1389,7 @@ function rollDice(){if(S.dice<=0)return;if(gainsPaused()){toast("休息期間不
  let lapMsg="";if(before+roll>=40){m.laps++;S.coins+=15;S.inv.ing++;lapMsg="，繞完一圈 +15 金幣 +1 食材"}
  const types=[];["食材","材料","金幣","寶箱","碎片","餐點","NPC","特殊"].forEach((t,i)=>{const nn=[8,8,6,5,4,3,3,3][i];for(let j=0;j<nn;j++)types.push(t)});
  const order=[0,9,17,25,3,12,20,28,6,14,22,30,1,10,18,26,4,13,21,29,7,15,23,31,2,11,19,27,5,16,24,32,8,33,34,35,36,37,38,39];
- const tile=types[order[m.pos]];const drops=MAPS[S.curMap][3];
+ const tile=types[order[m.pos]];const drops=mapDrops(MAPS[S.curMap]);
  const drop=drops[Math.floor(Math.random()*drops.length)];
  let msg="擲出 "+roll+"，走到「"+tile+"」格";
  const chestBonus=S.pets.filter(p=>p.state==="working"&&p.atHome!==false&&p.species==="貓").length*5
@@ -1629,11 +1663,40 @@ const _facilityHTML22=facilityHTML;
 function facilityHTML(sub){
  const labels={guild:["公會","每日委託與冒險情報"],shop:["商店街","補給、道具與真實獎勵"],canteen:["食堂","管理飽食、料理與今日加成"],inn:["旅館","休息、住宿與長假"],smith:["鐵匠鋪","裝備、修理與採集工具"],gacha:["抽獎屋","服裝、家具、道具與夥伴"],adv:["冒險地圖","擲骰探索並收集資源"],focus:["專注採集","把專注時間轉成探索收穫"],hunt:["運動打怪","完成活動後領取討伐獎勵"]};
  const meta=labels[sub]||["冒險設施",""];
- const content=_facilityHTML22(sub);
+ const content=sub==="smith"?smithHTML():_facilityHTML22(sub);
  const intro=`<div class="facility-intro"><div class="eyebrow">ADVENTURE FACILITY</div><b>${meta[0]}</b><p>${meta[1]}</p></div>`;
  return `<div class="facility-page">${content.replace(/(<div class="topbar">[\s\S]*?<\/div>)/, "$1"+intro)}</div>`;
 }
 
+
+/* ============ DAY 2.3: task information architecture ============ */
+function taskRow(c){
+ const done=c.type==="計次"?false:!!commDoneToday(c);
+ const cnt=c.type==="計次"?((c.counts&&c.counts[today()])||0):0;
+ const [coins,exp]=DIFF[c.diff||"C"];
+ const od=c.due&&c.due<today()&&c.type!=="每日";
+ const subtasks=c.subtasks||[],subDone=subtasks.filter(x=>x.done).length;
+ const chips=[];
+ chips.push(`<span class="task-chip">${esc(c.type||"一般")}</span>`);
+ if(c.diff)chips.push(`<span class="task-chip">難度 ${esc(c.diff)}</span>`);
+ if(c.category)chips.push(`<span class="task-chip">${esc(c.category)}</span>`);
+ if(c.attr)chips.push(`<span class="task-chip">${esc(c.attr)}</span>`);
+ if(c.due)chips.push(`<span class="task-chip ${od?'overdue':''}">${od?'逾期 · ':'期限 · '}${fmtD(c.due)}</span>`);
+ else chips.push('<span class="task-chip">無期限</span>');
+ if(c.mainQuestId)chips.push('<span class="task-chip">主線</span>');
+ if(cnt)chips.push(`<span class="task-chip">今日 ${cnt} 次</span>`);
+ if(subtasks.length)chips.push(`<span class="task-chip">子任務 ${subDone}/${subtasks.length}</span>`);
+ const titleStyle=done?'text-decoration:line-through;color:var(--muted)':'';
+ return `<article class="task ${done?'is-done':''}">
+  <button class="chk ${done?'done':''}" onclick="act('comm','${c.id}')" aria-label="${done?'取消完成':'完成任務'}">${done?'✓':c.type==='計次'?'＋':''}</button>
+  <div class="task-main"><div class="task-titleline"><span class="task-title" style="${titleStyle}">${esc(c.title)}</span></div>
+   <div class="task-meta">${chips.join('')}</div>
+   ${subtasks.length?`<div class="task-subprogress" aria-label="子任務完成 ${subDone}/${subtasks.length}"><i style="width:${subDone/subtasks.length*100}%"></i></div>`:''}
+  </div>
+  <div class="task-reward"><span class="coin">● ${coins} 金幣</span><span class="xp">★ ${exp} EXP</span></div>
+  <button class="task-edit ghost sm" onclick="act('commEdit','${c.id}')" aria-label="編輯 ${esc(c.title)}">⋯</button>
+ </article>`;
+}
 /* ============ 初始委託（只送一次） ============ */
 function seedStarter(){if(S.starterSeeded)return;S.starterSeeded=true;
  if(S.commissions.length===0){
@@ -1652,5 +1715,235 @@ seedStarter();runSettlement();ensureNpc();render();
 setInterval(()=>{const before=S.lastSettled;runSettlement();
  if(before!==S.lastSettled)render()},60000);
 </script>
+
+<style id="day24-inventory">
+.inv-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:0 0 13px}
+.inv-overview>div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px;display:flex;flex-direction:column;gap:5px}
+.inv-overview span,.inv-food-count small,.inv-collection small{font-size:11px;color:var(--muted)}
+.inv-overview b{font-size:21px}
+.inv-section{margin-bottom:13px}
+.inv-section .section-head p{margin:4px 0 0;font-size:12px}
+.inv-list,.inv-materials{display:grid;gap:8px}
+.inv-food,.inv-material{display:flex;align-items:center;gap:11px;padding:10px;border:1px solid var(--line);border-radius:12px;min-width:0}
+.inv-food-icon,.inv-material-icon{width:39px;height:39px;display:grid;place-items:center;flex:none;border-radius:11px;background:var(--soft);font-size:21px}
+.inv-food .grow,.inv-material .grow{min-width:0}
+.inv-food .muted,.inv-material .muted{font-size:11px;margin-top:3px}
+.inv-food-count{display:flex;flex-direction:column;align-items:center;min-width:34px}
+.inv-food-count b{font-size:18px;font-variant-numeric:tabular-nums}
+.inv-qty{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.inv-total{font-size:12px;color:var(--muted)}
+.inv-empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px 12px;color:var(--muted);gap:7px}
+.inv-empty>span{font-size:30px}.inv-empty b{color:var(--ink)}.inv-empty p{font-size:12px;margin:0 0 5px}
+.inv-collection{display:grid;grid-template-columns:115px minmax(0,1fr);gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.inv-collection:last-child{border-bottom:0}
+.inv-collection>div:first-child{display:flex;align-items:center;gap:8px}
+.inv-collect-icon{font-size:19px}.inv-collection small{display:block;margin-top:2px}
+.inv-collect-list{font-size:12px;color:var(--muted);align-self:center;overflow-wrap:anywhere}
+@media(max-width:520px){.inv-overview{gap:6px}.inv-overview>div{padding:10px}.inv-overview b{font-size:18px}.inv-food,.inv-material{gap:8px;flex-wrap:wrap}.inv-food .grow,.inv-material .grow{flex:1 1 calc(100% - 55px)}.inv-food-count{margin-left:auto}.inv-food button,.inv-material button{margin-left:auto}.inv-collection{grid-template-columns:100px minmax(0,1fr)}}
+</style>
+
+
+/* ============ DAY 2.4: inventory readability ============ */
+function bagHTML(){
+ const mats=Object.entries(S.inv.mat).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+ const totalMat=mats.reduce((n,[,qty])=>n+qty,0);
+ const rarity=name=>name.includes("★3")?"稀有":name.includes("★2")?"優良":"普通";
+ const price=name=>name.includes("★3")?30:name.includes("★2")?10:3;
+ const materialRows=mats.map(([name,n])=>`<article class="inv-material">
+   <div class="inv-material-icon">✦</div><div class="grow"><b>${esc(name)}</b><div class="muted">${rarity(name)}材料</div></div>
+   <span class="inv-qty">× ${n}</span><button class="sm" onclick="act('sellMat','${esc(name)}')">出售 1 · ${price(name)}G</button>
+  </article>`).join("");
+ const food=(icon,name,desc,count,action,disabled=false)=>`<article class="inv-food">
+  <div class="inv-food-icon">${icon}</div><div class="grow"><b>${name}</b><div class="muted">${desc}</div></div>
+  <div class="inv-food-count"><b>${count}</b><small>持有</small></div>
+  ${action?`<button class="sm pri" onclick="${action}" ${disabled?"disabled":""}>使用</button>`:""}
+ </article>`;
+ return topbar("背包")+`<div class="page-intro"><div><div class="eyebrow">PLAYER INVENTORY</div><h1>冒險者背包</h1><p class="muted">查看持有物品、食物與探索材料。</p></div></div>
+ <div class="inv-overview">
+  <div><span>材料總數</span><b>${totalMat}</b></div><div><span>材料種類</span><b>${mats.length}</b></div><div><span>寵物點心</span><b>${S.inv.snack}</b></div>
+ </div>
+ <section class="card inv-section"><div class="section-head"><div><h2>食物與補給</h2><p class="muted">用來恢復飽食或料理。</p></div></div>
+  <div class="inv-list">
+   ${food("🍞","乾糧","+1 飽食",S.inv.dry,"act('eat','dry')",!S.inv.dry)}
+   ${food("🍲","餐點","+3 飽食",S.inv.meal,"act('eat','meal')",!S.inv.meal)}
+   ${food("🥕","食材","前往食堂製作料理",S.inv.ing,"go('town','canteen')",!S.inv.ing)}
+   ${food("🍪","寵物點心","寵物照護用品",S.inv.snack,"",true)}
+  </div>
+ </section>
+ <section class="card inv-section"><div class="section-head"><div><h2>探索材料</h2><p class="muted">可出售換取金幣。</p></div><span class="inv-total">${totalMat} 個</span></div>
+  ${mats.length?`<div class="inv-materials">${materialRows}</div>`:`<div class="inv-empty"><span>◇</span><b>目前沒有材料</b><p>專注採集、討伐或冒險都可能取得材料。</p><button class="sm" onclick="go('town','focus')">前往採集</button></div>`}
+ </section>
+ <section class="card inv-section"><div class="section-head"><div><h2>收藏</h2><p class="muted">已取得的外觀與製作配方。</p></div></div>
+  <div class="inv-collection"><div><span class="inv-collect-icon">👕</span><div><b>服裝</b><small>${S.clothes.length} 件</small></div></div><div class="inv-collect-list">${S.clothes.length?S.clothes.map(esc).join("、"):"尚未取得"}</div></div>
+  <div class="inv-collection"><div><span class="inv-collect-icon">🪑</span><div><b>家具</b><small>${S.furniture.length} 件</small></div></div><div class="inv-collect-list">${S.furniture.length?S.furniture.map(esc).join("、"):"尚未取得"}</div></div>
+  <div class="inv-collection"><div><span class="inv-collect-icon">📖</span><div><b>配方</b><small>${S.recipesOwned.length} 種</small></div></div><div class="inv-collect-list">${S.recipesOwned.length?S.recipesOwned.map(esc).join("、"):"尚未取得"}</div></div>
+ </section>`;
+}
+
+
+<style id="day25-character">
+.char-identity{display:flex;align-items:center;gap:17px;padding:17px;margin:0 0 13px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(135deg,var(--panel),var(--soft))}
+.char-avatar{width:142px;height:142px;display:grid;place-items:center;flex:none;border-radius:17px;background:rgba(124,92,214,.09);overflow:hidden}
+.char-identity-info{min-width:0;flex:1}.char-eyebrow{font-size:9px;letter-spacing:1.6px;font-weight:800;color:var(--muted);margin-bottom:5px}
+.char-name{font-size:21px;font-weight:800;overflow-wrap:anywhere}.char-level{font-size:11px;color:var(--muted);margin:5px 0}.char-level b{font-size:16px;color:var(--pri)}
+.char-exp-track{height:7px;background:var(--line);border-radius:99px;overflow:hidden}.char-exp-track i{display:block;height:100%;border-radius:99px;background:var(--pri)}
+.char-exp small{display:block;text-align:right;font-size:10px;color:var(--muted);margin-top:4px}
+.char-wallet{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.char-wallet span{font-size:11px;padding:5px 8px;border-radius:8px;background:var(--panel);border:1px solid var(--line)}
+.char-equip-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.char-equip-slot{min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px;padding:10px 5px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.char-equip-slot>span{font-size:10px;color:var(--muted)}.char-equip-symbol{font-size:23px;height:29px}
+.char-equip-slot b{font-size:11px;overflow-wrap:anywhere}.char-equip-slot small{font-size:9px;color:var(--muted)}
+.char-equip-slot .char-damaged{color:var(--red)}
+.char-pet-list{display:grid;gap:3px}.char-pet-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.char-pet-row:last-child{border-bottom:0}.char-pet-row .grow{min-width:0}.char-pet-row small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.char-pet-meter{width:68px;flex:none;display:flex;flex-direction:column;gap:3px}.char-pet-meter span{font-size:9px;color:var(--muted)}.char-pet-meter b{font-size:11px}
+.char-pet-meter i{height:5px;background:var(--line);border-radius:99px;overflow:hidden}.char-pet-meter em{display:block;height:100%;background:#e5a45f}
+.char-more{font-size:11px;padding-top:8px}.char-no-pet{display:flex;align-items:center;flex-direction:column;text-align:center;gap:7px;padding:20px 8px}.char-no-pet>span{font-size:28px}.char-no-pet small{color:var(--muted)}
+@media(max-width:520px){.char-identity{gap:10px;padding:12px}.char-avatar{width:104px;height:116px}.char-name{font-size:18px}.char-wallet{gap:5px}.char-wallet span{font-size:10px;padding:4px 6px}.char-equip-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.char-equip-slot{padding:9px 4px}}
+</style>
+
+
+<script id="day28-adventure-ui">
+function mapDrops(m){return Array.isArray(m[3])?m[3]:(Array.isArray(m[4])?m[4]:[])}
+function advHTML(){
+ const map=MAPS[S.curMap],state=S.maps[S.curMap],pos=state.pos||0,unlocked=MAPS.map((m,i)=>mapUnlocked(i));
+ const drops=mapDrops(map),openCount=unlocked.filter(Boolean).length;
+ const types=[];["食材","材料","金幣","寶箱","碎片","餐點","NPC","特殊"].forEach((t,i)=>{for(let j=0;j<[8,8,6,5,4,3,3,3][i];j++)types.push(t)});
+ const order=[0,9,17,25,3,12,20,28,6,14,22,30,1,10,18,26,4,13,21,29,7,15,23,31,2,11,19,27,5,16,24,32,8,33,34,35,36,37,38,39];
+ const tiles=order.map(i=>types[i]),icons={食材:"🍎",材料:"🪵",金幣:"●",寶箱:"🎁",碎片:"◆",餐點:"🍱",NPC:"☺",特殊:"★"};
+ const coords=[];for(let x=0;x<11;x++)coords.push([x,0]);for(let y=1;y<11;y++)coords.push([10,y]);for(let x=9;x>=0;x--)coords.push([x,10]);for(let y=9;y>=1;y--)coords.push([0,y]);
+ const cell={};coords.forEach(([x,y],i)=>cell[x+","+y]=i);let grid="";
+ for(let y=0;y<11;y++)for(let x=0;x<11;x++){const i=cell[x+","+y];if(i===undefined){grid+=x===5&&y===5?`<div class="adv-board-center"><b>${esc(map[0])}</b><span>第 ${state.laps+1} 圈</span><small>走過 ${pos} / 40 格</small></div>`:"<div></div>";continue}grid+=`<div class="adv-tile ${i===pos?"here":""} ${i<pos?"passed":""}"><span>${i===pos?"☺":icons[tiles[i]]}</span><small>${tiles[i]}</small></div>`}
+ const mapCards=MAPS.map((m,i)=>{const ok=unlocked[i],st=S.maps[i],needLv=m[1],attr=m[2],attrNeed=m[3];const req=i===0?"起始地圖":`Lv.${needLv} 或 ${attr==="任一"?"任一屬性":attr} Lv.${attrNeed}`;return `<button class="adv-map-card ${i===S.curMap?"selected":""} ${ok?"":"locked"}" ${ok?`onclick="S.curMap=${i};save();render()"`:"disabled"}><span class="adv-map-no">${String(i+1).padStart(2,"0")}</span><span class="adv-map-info"><b>${esc(m[0])}</b><small>${ok?`位置 ${st.pos} 格 · 完成 ${st.laps} 圈`:"解鎖條件："+req}</small><small class="adv-drop">${ok?"可探索掉落："+mapDrops(m).slice(0,3).join("、"):req}</small></span><span class="adv-map-state">${i===S.curMap?"目前":ok?"前往":"🔒"}</span></button>`}).join("");
+ return facHead("冒險地圖")+`<section class="adv-hero"><div class="eyebrow">EXPLORATION · AREA ${String(S.curMap+1).padStart(2,"0")}</div><div class="adv-hero-title"><div><h2>${esc(map[0])}</h2><p>在旅途中收集資源，逐步開放新的區域。</p></div><div class="adv-hero-icon">🧭</div></div><div class="adv-stats"><div><small>目前位置</small><b>${pos}<small> / 40 格</small></b></div><div><small>完成圈數</small><b>${state.laps}</b></div><div><small>可用骰子</small><b>${S.dice}</b></div></div></section>
+ <section class="card adv-map-panel"><div class="section-head"><div><h2>探索路線</h2><p class="muted">棋盤每圈 40 格，走過的格子會淡化標示。</p></div><span class="adv-current-tag">第 ${state.laps+1} 圈</span></div><div class="adv-board">${grid}</div><div class="adv-board-legend"><span>☺ 目前位置</span><span>淡色：已走過</span><span>每圈完成獎勵：15 金幣＋1 食材</span></div><div class="adv-roll-row"><div><b>🎲 ${S.dice} 次可用</b><small>每 ${stepNeed()} 步可獲得一次擲骰機會</small></div><button class="pri" onclick="act('roll')" ${S.dice?"":"disabled"}>擲骰前進</button></div><div class="adv-step-row"><input type="number" id="stepsIn" placeholder="輸入今天步數" min="0"><button class="gold" onclick="act('addSteps')">加入步數</button></div></section>
+ <section class="card"><div class="section-head"><div><h2>本區域資源</h2><p class="muted">在這張地圖冒險時可能遇到的素材。</p></div></div><div class="adv-drop-list">${drops.map((d,i)=>`<span><i>${["✦","◆","◇","❖"][i%4]}</i>${esc(d)}</span>`).join("")}</div></section>
+ <section class="card"><div class="section-head"><div><h2>探索區域</h2><p class="muted">已開放 ${openCount} / ${MAPS.length} 個區域</p></div></div><div class="adv-map-list">${mapCards}</div></section>
+ <section class="card"><div class="section-head"><h2>最近冒險紀錄</h2><span class="muted">最近 12 筆</span></div>${S.advLog.slice(0,12).map(l=>`<div class="adv-log-row"><span>✧</span><small>${esc(l)}</small></div>`).join("")||'<div class="inv-empty"><span>📜</span><b>還沒有冒險紀錄</b><p>擲出第一顆骰子，開始你的探索旅程。</p></div>'}</section>`;
+}
+</script>
+<style id="day28-adventure-style">
+.adv-hero{padding:18px;border-radius:18px;background:linear-gradient(135deg,var(--soft),var(--panel));border:1px solid var(--line);margin:0 0 13px}.adv-hero-title{display:flex;align-items:center;justify-content:space-between;gap:10px}.adv-hero-title h2{font-size:23px;margin:7px 0 3px}.adv-hero-title p{font-size:12px;color:var(--muted);margin:0}.adv-hero-icon{font-size:38px}.adv-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}.adv-stats>div{padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;display:grid;gap:4px}.adv-stats small{font-size:10px;color:var(--muted)}.adv-stats b{font-size:20px}.adv-map-panel{overflow:hidden}.adv-current-tag,.adv-map-state{font-size:11px;color:var(--muted);background:var(--soft);padding:5px 8px;border-radius:99px;white-space:nowrap}.adv-board{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px;padding:7px;border-radius:14px;background:var(--soft);margin-top:10px}.adv-tile{aspect-ratio:1;min-width:0;border:1px solid var(--line);border-radius:6px;background:var(--panel);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1px;font-size:clamp(8px,2vw,13px)}.adv-tile span{font-size:clamp(10px,2.5vw,18px)}.adv-tile small{font-size:clamp(5px,1.15vw,8px);color:var(--muted)}.adv-tile.passed{opacity:.48}.adv-tile.here{background:var(--accent-soft,var(--soft));border:2px solid var(--accent);opacity:1}.adv-board-center{grid-column:span 1;aspect-ratio:1;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;gap:2px;overflow:hidden}.adv-board-center b{font-size:clamp(5px,1.2vw,9px);line-height:1.2}.adv-board-center span,.adv-board-center small{font-size:clamp(5px,1vw,8px);color:var(--muted)}.adv-board-legend{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px;font-size:10px;color:var(--muted)}.adv-roll-row{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:13px;margin-top:13px}.adv-roll-row>div{display:grid;gap:3px}.adv-roll-row small{font-size:10px;color:var(--muted)}.adv-step-row{display:flex;gap:8px;margin-top:10px}.adv-step-row input{flex:1;min-width:0}.adv-drop-list{display:flex;flex-wrap:wrap;gap:8px}.adv-drop-list span{padding:8px 10px;background:var(--soft);border:1px solid var(--line);border-radius:10px;font-size:12px}.adv-drop-list i{font-style:normal;margin-right:6px;color:var(--accent)}.adv-map-list{display:grid;gap:7px}.adv-map-card{width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink)}.adv-map-card.selected{border-color:var(--accent);background:var(--soft)}.adv-map-card.locked{opacity:.58}.adv-map-no{font-size:12px;font-weight:800;color:var(--muted)}.adv-map-info{display:grid;gap:3px;flex:1;min-width:0}.adv-map-info b{font-size:13px}.adv-map-info small{font-size:10px;color:var(--muted)}.adv-map-info .adv-drop{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.adv-map-state{font-size:10px}.adv-log-row{display:flex;gap:9px;padding:9px 0;border-bottom:1px solid var(--line)}.adv-log-row:last-child{border:0}.adv-log-row>span{color:var(--accent)}.adv-log-row small{font-size:11px;line-height:1.5;color:var(--muted)}
+@media(max-width:520px){.adv-hero{padding:14px}.adv-stats{gap:5px}.adv-stats>div{padding:8px}.adv-stats b{font-size:17px}.adv-board{gap:2px;padding:5px}.adv-tile{border-radius:4px}.adv-board-legend{font-size:9px}.adv-roll-row{align-items:flex-start}.adv-roll-row button{padding:10px 13px}.adv-map-card{gap:7px;padding:9px}.adv-map-no{font-size:10px}}
+</style>
+
 </body>
 </html>
+
+<style id="day26-pet-equipment">
+/* DAY 2.6 — companion care and equipment clarity */
+.pet-hub{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:0 0 13px}
+.pet-metric{padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel);display:flex;flex-direction:column;gap:4px}
+.pet-metric span{font-size:11px;color:var(--muted)}.pet-metric b{font-size:20px;font-variant-numeric:tabular-nums}
+.pet-roster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pet-card{border:1px solid var(--line);border-radius:15px;background:var(--panel);padding:13px;min-width:0}
+.pet-card-top{display:flex;align-items:center;gap:10px;min-width:0}.pet-card-top .grow{min-width:0}
+.pet-card-name{font-size:16px;overflow-wrap:anywhere}.pet-card-species{font-size:11px;color:var(--muted);margin-top:2px}
+.pet-card-status{display:inline-flex;align-items:center;border-radius:99px;padding:3px 8px;font-size:10px;background:var(--soft);color:var(--muted);margin-top:5px}
+.pet-card-status.is-working{background:rgba(91,160,119,.13);color:var(--green)}
+.pet-card-status.is-away{background:rgba(200,130,90,.13);color:var(--orange,var(--red))}
+.pet-care-line{display:flex;justify-content:space-between;gap:8px;font-size:11px;margin:12px 0 5px}
+.pet-care-track{height:7px;border-radius:99px;background:var(--soft);overflow:hidden}.pet-care-track i{display:block;height:100%;border-radius:inherit;background:var(--green)}
+.pet-card-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.pet-card-actions button{flex:1 1 auto}
+.pet-hub-empty{padding:25px 14px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
+.pet-hub-empty b{display:block;color:var(--ink);margin:5px 0}
+.pet-preset-grid{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.pet-preset-grid button{flex:1 1 110px}
+.equipment-grid .equipment-slot{min-height:118px;display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+.equipment-slot .slot-name{font-size:11px;color:var(--muted)}.equipment-slot b{font-size:13px;overflow-wrap:anywhere}
+@media(max-width:600px){.pet-roster{grid-template-columns:1fr}.pet-hub{gap:6px}.pet-metric{padding:10px}.pet-metric b{font-size:18px}.pet-card{padding:12px}.pet-card-actions button{min-height:38px}}
+</style>
+
+<script id="day26-pet-management">
+/* Rebuild the pet screen around care status and quick actions; all game actions remain original. */
+function petsHTML(){
+ const pets=S.pets||[];
+ const working=pets.filter(p=>p.state==="working"&&p.atHome!==false);
+ const away=pets.filter(p=>p.atHome===false);
+ const resting=pets.length-working.length-away.length;
+ const cost=working.reduce((sum,p)=>sum+((PETS[p.species]||{}).rare?5:7.5),0);
+ const filter=view.petFilter||"all";
+ const shown=pets.filter(p=>filter==="all"||(filter==="working"&&p.state==="working"&&p.atHome!==false)||(filter==="resting"&&p.state!=="working"&&p.atHome!==false)||(filter==="away"&&p.atHome===false));
+ const presets=["採集日","冒險日","戰鬥日","全部休息"];
+ const petCard=p=>{
+  const info=PETS[p.species]||{};const need=info.rare?3:2;const sat=Math.max(0,Math.min(8,Number(p.satiety)||0));
+  const away=p.atHome===false;const isWorking=p.state==="working"&&!away;
+  const status=away?"食堂打工中":isWorking?"工作中":"休息中";
+  return `<article class="pet-card">
+   <div class="pet-card-top">${petSVG(p.species,58)}<div class="grow"><b class="pet-card-name">${esc(p.name)}</b><div class="pet-card-species">${esc(p.species)}${info.rare?" · 稀有物種":""}</div><span class="pet-card-status ${away?"is-away":isWorking?"is-working":""}">${status}</span></div></div>
+   <div class="pet-care-line"><span>飽食度</span><b>${sat} / 8</b></div><div class="pet-care-track"><i style="width:${sat/8*100}%"></i></div>
+   <div class="pet-care-line"><span>好感度</span><b>${Math.max(0,Math.min(100,p.affection||0))} / 100</b></div><div class="pet-care-track"><i style="width:${Math.max(0,Math.min(100,p.affection||0))}%;background:var(--pri)"></i></div>
+   <div class="muted" style="font-size:11px;margin-top:9px">${esc(info.fn||"冒險夥伴")} · 工作進度 ${p.workProgress||0}/${need}</div>
+   <div class="pet-card-actions">
+    <button class="sm ${isWorking?"":"pri"}" onclick="act('petWork','${p.id}')" ${away?"disabled":""}>${isWorking?"安排休息":"安排工作"}</button>
+    <button class="sm" onclick="act('petFeed','${p.id}','dry')" ${S.inv.dry<=0||(!away&&sat>=8)?"disabled":""}>乾糧 · ${S.inv.dry}</button>
+    <button class="sm" onclick="act('petFeed','${p.id}','meal')" ${S.inv.meal<=0||(!away&&sat>=8)?"disabled":""}>餐點 · ${S.inv.meal}</button>
+   </div>
+  </article>`;
+ };
+ return `<section class="pet-hub">
+  <div class="pet-metric"><span>夥伴總數</span><b>${pets.length}</b></div>
+  <div class="pet-metric"><span>工作中</span><b>${working.length}</b></div>
+  <div class="pet-metric"><span>休息／外出</span><b>${resting+away.length}</b></div>
+ </section>
+ <section class="card"><div class="section-head"><div><h2>工作配置</h2><div class="muted" style="font-size:11px;margin-top:3px">工作中 ${working.length} 隻 · 食物成本約 ${cost} 金幣／天</div></div><span class="muted" style="font-size:11px">一鍵套用</span></div>
+  <div class="pet-preset-grid">${presets.map(n=>`<button class="sm" onclick="act('petPreset','${n}')">${n}</button>`).join("")}</div>
+  <div class="muted" style="font-size:11px;margin-top:9px">自訂配置</div><div class="pet-preset-grid"><button class="sm" onclick="act('petPresetSave')">＋ 儲存目前配置</button>${Object.keys(S.petPresets||{}).map(n=>`<button class="sm" onclick="act('petPresetCustom','${esc(n)}')">${esc(n)}</button>`).join("")}</div>
+ </section>
+ <section class="card"><div class="section-head"><div><h2>夥伴名冊</h2><div class="muted" style="font-size:11px;margin-top:3px">查看狀態，直接照護或調整工作</div></div><b>${pets.length} 隻</b></div>
+  <div class="tabs"><button class="${filter==="all"?"on":""}" onclick="view.petFilter='all';render()">全部 ${pets.length}</button><button class="${filter==="working"?"on":""}" onclick="view.petFilter='working';render()">工作 ${working.length}</button><button class="${filter==="resting"?"on":""}" onclick="view.petFilter='resting';render()">休息 ${resting}</button><button class="${filter==="away"?"on":""}" onclick="view.petFilter='away';render()">外出 ${away.length}</button></div>
+  ${shown.length?`<div class="pet-roster">${shown.map(petCard).join("")}</div>`:`<div class="pet-hub-empty"><span style="font-size:27px">🐾</span><b>${pets.length?"這個分類目前沒有夥伴":"還沒有冒險夥伴"}</b><span style="font-size:12px">${pets.length?"切換分類查看其他夥伴。":"領養第一位夥伴，開始你的冒險旅程。"}</span></div>`}
+ </section>
+ <section class="card"><div class="section-head"><div><h2>領養新夥伴</h2><div class="muted" style="font-size:11px;margin-top:3px">基本寵物 300 金幣，領養附贈 3 份乾糧</div></div><span class="coin">● ${S.coins}</span></div>
+  <div class="grid3">${Object.keys(PETS).filter(k=>!PETS[k].rare).map(k=>`<button class="shopitem" onclick="act('petAdopt','${k}')" ${S.coins<300?"disabled":""}>${petSVG(k,44)}<b style="display:block">${esc(k)}</b></button>`).join("")}</div>
+  <div class="muted" style="font-size:11px;margin-top:10px">稀有物種可在抽獎屋寵物池取得。寵物碎片 ${S.petFrag}（30 片可兌換外觀／配件）。</div>
+ </section>`;
+}
+</script>
+
+
+<style id="day27-smith">
+/* DAY 2.7 — equipment workshop hierarchy and comparison */
+.smith-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.smith-stat{border:1px solid var(--line);border-radius:13px;background:var(--panel);padding:11px;min-width:0}
+.smith-stat span{display:block;color:var(--muted);font-size:10px}.smith-stat b{display:block;font-size:18px;margin-top:3px}
+.smith-slot{margin:13px 0}.smith-slot-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.smith-slot-head h3{font-size:14px;margin:0}.smith-equip-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.smith-item{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:12px;min-width:0;display:flex;flex-direction:column;gap:7px}
+.smith-item.is-equipped{border-color:var(--pri);background:var(--soft)}
+.smith-item-top{display:flex;align-items:flex-start;justify-content:space-between;gap:7px}.smith-item-name{font-weight:750;font-size:14px}
+.smith-tag{font-size:10px;border-radius:99px;padding:3px 7px;background:var(--soft);color:var(--muted);white-space:nowrap}
+.smith-item-desc{font-size:11px;color:var(--muted);line-height:1.5;min-height:32px}
+.smith-item-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:auto;flex-wrap:wrap}
+.smith-item-actions{display:flex;gap:6px;flex-wrap:wrap}.smith-durability{height:6px;border-radius:99px;background:var(--soft);overflow:hidden}.smith-durability i{display:block;height:100%;background:var(--green)}
+.smith-requirement{font-size:10px;color:var(--muted)}.smith-locked{color:var(--red)}
+.smith-tools{display:grid;gap:8px}.smith-tool-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.smith-tool-row:last-child{border:0}
+@media(max-width:520px){.smith-equip-list{grid-template-columns:1fr}.smith-summary{gap:6px}.smith-stat{padding:9px}.smith-stat b{font-size:16px}.smith-item-desc{min-height:0}}
+</style>
+<script id="day27-smith-ui">
+function smithHTML(){
+ const owned=EQUIP.filter(e=>S.equip.owned.includes(e.id));
+ const equipped=Object.values(S.equip.equipped).filter(Boolean).length;
+ const damaged=owned.filter(e=>S.equip.damaged[e.id]);
+ const slots=["武器","鞋","背包","飾品","廚具"];
+ const icons={武器:"⚔️",鞋:"🥾",背包:"🎒",飾品:"✧",廚具:"🍳"};
+ const item=e=>{
+  const has=S.equip.owned.includes(e.id),active=S.equip.equipped[e.slot]===e.id,broke=!!S.equip.damaged[e.id];
+  const reqOk=!e.req||attrLv(e.req[0])>=e.req[1];
+  const effect=e.bonus?`戰利品／金幣收益 +${e.bonus}%`:e.desc||"提供冒險輔助效果";
+  return `<article class="smith-item ${active&&!broke?"is-equipped":""}">
+   <div class="smith-item-top"><div><div class="smith-item-name">${esc(e.name)}</div><div class="smith-requirement">${esc(e.slot)}</div></div><span class="smith-tag">${active?"使用中":has?"已持有":"可購買"}</span></div>
+   <div class="smith-item-desc">${esc(effect)}</div>
+   ${broke?`<div class="smith-durability"><i style="width:0%"></i></div><div class="smith-requirement smith-locked">耐久損壞 · 效果減半</div>`:has?`<div class="smith-durability"><i style="width:100%"></i></div><div class="smith-requirement">狀態正常</div>`:""}
+   ${e.req?`<div class="smith-requirement ${reqOk?"":"smith-locked"}">需求：${esc(e.req[0])} Lv.${e.req[1]} ${reqOk?"✓":"（尚未達成）"}</div>`:""}
+   <div class="smith-item-foot">${has?`<div class="smith-item-actions">${active?`<span class="smith-tag">${broke?"需修理":"已裝備"}</span>`:`<button class="sm pri" onclick="act('equip','${e.id}')">裝備</button>`}${broke?`<button class="sm gold" onclick="act('repair','${e.id}')">修理 · ${repairCost(e)} 金幣</button>`:""}</div>`:`<span class="coin">● ${e.price}</span><button class="sm pri" onclick="act('buyEquip','${e.id}')" ${!reqOk||S.coins<e.price?"disabled":""}>${S.coins<e.price?"金幣不足":reqOk?"購買":"未達需求"}</button>`}</div>
+  </article>`;
+ };
+ return facHead("鐵匠鋪")+npcCard("smith")+`
+ <section class="smith-summary"><div class="smith-stat"><span>已收藏裝備</span><b>${owned.length} / ${EQUIP.length}</b></div><div class="smith-stat"><span>裝備欄位</span><b>${equipped} / ${slots.length}</b></div><div class="smith-stat"><span>待修理</span><b>${damaged.length}</b></div></section>
+ <section class="card"><div class="section-head"><div><h2>目前裝備</h2><div class="muted" style="font-size:11px;margin-top:3px">檢查配置與需要修理的裝備</div></div></div><div class="equipment-grid">${slots.map(slot=>{const id=S.equip.equipped[slot],e=EQUIP.find(x=>x.id===id),broken=id&&S.equip.damaged[id];return `<div class="equipment-slot"><span class="slot-icon">${icons[slot]}</span><span class="slot-name">${slot}</span><b>${e?esc(e.name):"空欄位"}</b><small class="${broken?"smith-locked":"muted"}">${broken?"需要修理":e?"狀態正常":"尚未配置"}</small></div>`}).join("")}</div></section>
+ <section class="card"><div class="section-head"><div><h2>裝備庫</h2><div class="muted" style="font-size:11px;margin-top:3px">依裝備部位整理；購買前可查看效果與需求</div></div><span class="coin">● ${S.coins}</span></div>
+ ${slots.map(slot=>{const list=EQUIP.filter(e=>e.slot===slot);return `<div class="smith-slot"><div class="smith-slot-head"><h3>${icons[slot]} ${slot}</h3><span class="muted" style="font-size:10px">${list.filter(e=>S.equip.owned.includes(e.id)).length} / ${list.length} 已持有</span></div><div class="smith-equip-list">${list.map(item).join("")}</div></div>`}).join("")}</section>
+ <section class="card"><div class="section-head"><div><h2>採集工具</h2><div class="muted" style="font-size:11px;margin-top:3px">提升探索時取得稀有材料的機會</div></div></div><div class="smith-tools">${Object.entries(TOOLS).map(([g,t])=>{const lv=S.tools[g]||0;return `<div class="smith-tool-row"><div><b>${esc(t)}</b><div class="muted" style="font-size:11px">${esc(g)} · Lv.${lv} / 3</div></div>${lv<3?`<button class="sm pri" onclick="act('toolUp','${g}')">升級 · ${[100,250,500][lv]} 金幣</button>`:`<span class="smith-tag">已滿級</span>`}</div>`}).join("")}</div></section>`;
+}
+</script>
