@@ -2146,8 +2146,8 @@ bagHTML=function(){let h=_bagHTML();
  return h};
 townHTML=function(){const sub=view.sub;if(sub==="guild"){view.tab="board";view.sub="";return boardHTML()}
  if(sub)return facilityHTML(sub);
- const items=[['shop','商店街','補給、道具與獎勵兌換'],['canteen','食堂','料理與飽食管理'],['inn','旅館','休息與長假'],['smith','鐵匠鋪','裝備、修理與強化'],['gacha','抽獎屋','服裝、家具與收藏']];
- const pos=[[76,40],[22,42],[78,66],[24,70],[50,84]];
+ const items=[['guild','公會','任務與 NPC 今日委託'],['shop','商店街','補給、道具與獎勵兌換'],['canteen','食堂','料理與飽食管理'],['inn','旅館','休息與長假'],['smith','鐵匠鋪','裝備、修理與強化'],['gacha','抽獎屋','服裝、家具與收藏']];
+ const pos=[[50,26],[76,40],[22,42],[78,66],[24,70],[50,84]];
  return topbar("冒險者之里")+`<div class="town">${townSVG()}${items.map((a,i)=>`<button class="tlabel" style="left:${pos[i][0]}%;top:${pos[i][1]}%" onclick="go('town','${a[0]}')">${a[1]}</button>`).join("")}</div>
  <div class="legend">${items.map(a=>`<span><b>${a[1]}</b> ${a[2]}</span>`).join("")}</div>
  <div class="grid2"><button class="card" style="text-align:left" onclick="go('town','focus')"><b>⏳ 專注採集</b><br><span class="muted">25 分鐘一次採集</span></button>
