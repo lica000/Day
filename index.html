@@ -2625,5 +2625,49 @@ button.gold:hover:not(:disabled){filter:brightness(.98)}
 }
 </style>
 
+
+<script id="day-4-5-gameplay-integrity">
+/* 裝備改為材料打造；保留舊存檔已擁有的裝備。 */
+const DAY_EQUIP_CRAFT={
+ sword1:{木材:3,"裝備碎片":1},sword2:{"鐵礦石":4,"裝備碎片":2},
+ sword3:{"鐵礦石":5,"銀礦石":2,"裝備碎片":3},
+ sword4:{"銀礦石":4,"秘銀礦":3,"裝備圖紙":1},
+ boots:{"布料":3,"原木":2},pack:{"布料":2,"原木":3},
+ compass:{"水晶碎片":2,"裝備碎片":1},pot:{"鐵礦石":2,"原木":1}
+};
+function dayMatKeys(n){return Object.keys(S.inv.mat||{}).filter(k=>k===n||k.startsWith(n+" ★")).sort((a,b)=>{const t=k=>{const m=k.match(/★(\d+)/);return m?+m[1]:0};return t(a)-t(b)})}
+function dayMatCount(n){return dayMatKeys(n).reduce((v,k)=>v+(+S.inv.mat[k]||0),0)}
+function dayHasMats(c){return Object.entries(c).every(([n,q])=>dayMatCount(n)>=q)}
+function dayConsumeMats(c){for(const [n,q] of Object.entries(c)){let left=q;for(const k of dayMatKeys(n)){const v=Math.min(left,+S.inv.mat[k]||0);S.inv.mat[k]-=v;left-=v;if(S.inv.mat[k]<=0)delete S.inv.mat[k];if(!left)break}}}
+function dayCraftEquip(id){
+ const e=EQUIP.find(x=>x.id===id),c=DAY_EQUIP_CRAFT[id];
+ if(!e||!c||S.equip.owned.includes(id))return;
+ if(e.req&&attrLv(e.req[0])<e.req[1]){toast("需要"+e.req[0]+" Lv."+e.req[1]);return}
+ if(!dayHasMats(c)){toast("打造材料不足，先去冒險或採集。");return}
+ dayConsumeMats(c);S.equip.owned.push(id);S.equip.equipped[e.slot]=id;
+ save();render();toast("打造完成："+e.name+"，已自動裝備。");
+}
+const daySmith45=smithHTML;
+smithHTML=function(){
+ let h=daySmith45();
+ h=h.replace(/<span class="smith-tag">可購買<\/span>/g,'<span class="smith-tag">待打造</span>')
+ .replace("購買前可查看效果與需求","查看所需素材，備齊後即可打造");
+ return h.replace(/<span class="coin">● \d+<\/span><button class="sm pri" onclick="act\('buyEquip','([^']+)'\)"[^>]*>([^<]*)<\/button>/g,function(all,id){
+  const c=DAY_EQUIP_CRAFT[id]||{},enough=dayHasMats(c);
+  const parts=Object.entries(c).map(([n,q])=>n+" "+dayMatCount(n)+"/"+q).join(" · ");
+  return '<span class="day-craft-cost">'+parts+'</span><button class="sm pri" onclick="act(\'craftEquip\',\''+id+'\')" '+(enough?'':'disabled')+'>'+(enough?'打造':'材料不足')+'</button>';
+ });
+};
+const dayAct45=act;
+act=function(action,a,b){
+ if(action==="craftEquip"){dayCraftEquip(a);return}
+ if(action==="buyEquip"){toast("裝備不能直接購買，請收集素材後到鐵匠鋪打造。");return}
+ return dayAct45(action,a,b);
+};
+</script>
+<style id="day-4-5-gameplay-integrity-style">
+.day-craft-cost{display:block;flex-basis:100%;font-size:10px;color:var(--muted);margin:5px 0;white-space:normal}
+.smith-item-foot{flex-wrap:wrap;gap:6px}
+</style>
 </body>
 </html>
