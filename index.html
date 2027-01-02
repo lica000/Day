@@ -405,7 +405,7 @@ const RECIPES=[
 const NPCS=[{id:"guide",name:"嚮導",place:"公會"},{id:"cook",name:"食堂老闆",place:"食堂"},{id:"smith",name:"鐵匠",place:"鐵匠鋪"},{id:"inn",name:"旅館老闆",place:"旅館"},{id:"shop",name:"商店老闆",place:"公會商店"}];
 const GACHA={服裝:["布帽","圍巾","冒險斗篷","星空外套","旅人靴","花冠"],家具:["小木椅","圓桌","書櫃","壁爐","星空地毯","水晶燈"],道具:["寵物點心","食材禮包","修理券","幸運符","寶箱鑰匙","星屑"]};
 const MOVES=[["深蹲","雙腳與肩同寬，屁股往後坐下再站起來，膝蓋朝腳尖方向。"],["伏地挺身","雙手撐地與肩同寬，身體成一直線，彎手肘下降再推起；太難可跪姿。"],["橋式","躺著屈膝踩地，把屁股抬高到肩、髖、膝成一直線，停一秒再放下。"],["弓箭步","一腳往前跨，兩膝彎曲下沉，前膝不超過腳尖，再站回來換邊。"],["平板支撐","手肘撐地、身體成一直線，收緊肚子不要塌腰，撐住計時。"],["開合跳","跳起同時雙手往上拍、雙腳打開，落地再跳回併攏。"],["靠牆深蹲","背貼牆往下滑到大腿接近水平，停住計時。"],["抬腿","躺著雙腿伸直慢慢抬高再放下，腰不要離地。"]];
-const ACH=[["first", "初次交委託",s=>s.stats.commDone>=1],["c10","完成 10 張委託",s=>s.stats.commDone>=10],["c50","完成 50 張委託",s=>s.stats.commDone>=50],["c200","完成 200 張委託",s=>s.stats.commDone>=200],["lv5","達到 Lv.5",s=>levelOf(s.exp)>=5],["lv10","達到 Lv.10",s=>levelOf(s.exp)>=10],["focus10","採集 10 次",s=>s.stats.gather>=10],["hunt10","討伐 10 次",s=>s.stats.hunts>=10],["lap1","冒險繞完一圈",s=>s.maps.some(m=>m.laps>=1)],["pet1","擁有第一隻寵物",s=>s.pets.length>=1],["faint1","倒下過一次",s=>s.faints>=1],["rich","持有 1000 金幣",s=>s.coins>=1000]];
+const ACH=[["first", "初次完成委託",s=>s.stats.commDone>=1],["c10","完成 10 張委託",s=>s.stats.commDone>=10],["c50","完成 50 張委託",s=>s.stats.commDone>=50],["c200","完成 200 張委託",s=>s.stats.commDone>=200],["lv5","達到 Lv.5",s=>levelOf(s.exp)>=5],["lv10","達到 Lv.10",s=>levelOf(s.exp)>=10],["focus10","採集 10 次",s=>s.stats.gather>=10],["hunt10","討伐 10 次",s=>s.stats.hunts>=10],["lap1","完成一次冒險旅程",s=>s.maps.some(m=>m.laps>=1)],["pet1","擁有第一隻寵物",s=>s.pets.length>=1],["faint1","初次倒下",s=>s.faints>=1],["rich","累積 1,000 金幣",s=>s.coins>=1000]];
 /* ============ 狀態 ============ */
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
 function defaultState(){return{
@@ -427,7 +427,7 @@ function defaultState(){return{
 let S;
 try{S=JSON.parse(localStorage.getItem(LS_KEY))||defaultState()}catch(e){try{localStorage.setItem(LS_KEY+"-corrupt-backup",localStorage.getItem(LS_KEY)||"")}catch(_){}S=defaultState()}
 if(!S.v)S=defaultState();
-function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(S))}catch(e){toast("儲存失敗：空間不足")}}
+function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(S))}catch(e){toast("儲存失敗，瀏覽器儲存空間可能不足。")}}
 /* ============ 日期 ============ */
 const pad=n=>String(n).padStart(2,"0");
 function dstr(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
@@ -626,11 +626,11 @@ function statusCard(){const e=energyOf();
  <div class="stat" onclick="go('town','canteen')"><span class="nm">🍽 飽食</span>${segsHTML(S.satiety,10,"#ef7d7d")}<span class="vl">${S.satiety}/10</span></div>
  <div class="stat" onclick="go('habits')"><span class="nm">⚡ 精力</span>${segsHTML(e,5,"#5aa9e6")}<span class="vl">${e}/5</span></div>
  <div class="stat" onclick="go('habits')"><span class="nm">✦ 清潔</span>${segsHTML(S.cleanliness,5,"#63c48a")}<span class="vl">${S.cleanliness}/5</span></div></div>`}
-function dialogue(){if(innToday())return"今天住旅館，好好休息。";
- if(S.longLeave)return"長假中，先照顧好自己。";
- if(S.satiety<=2)return"好餓……快去吃點東西。";if(S.satiety<=4)return"肚子有點餓了。";
- if(energyOf()<=1)return"好累，想睡一下。";if(S.cleanliness<=2)return"有點髒亂，整理一下吧。";
- return"今天也加油吧！"}
+function dialogue(){if(innToday())return"今天就在旅館休息吧。";
+ if(S.longLeave)return"好久不見！今天想做什麼呢？";
+ if(S.satiety<=2)return"肚子咕嚕咕嚕……";if(S.satiety<=4)return"有點想吃東西了。";
+ if(energyOf()<=1)return"我們先休息一下吧。";if(S.cleanliness<=2)return"好像該整理一下了。";
+ return"今天也有新的冒險！"}
 /* ============ 今天 ============ */
 function todayLists(){const t=today();
  const act=S.commissions.filter(c=>commVisible(c,t)&&!commDoneToday(c));
@@ -653,14 +653,14 @@ function todayHTML(){const t=today();const lp=levelProg(S.exp);const{pri,rest,do
  <span class="small">EXP ${lp.cur} / ${lp.need}</span></div></div></div>
  ${statusCard()}
  ${S.summaries[0]&&S.summaries[0].date===addDays(t,-1)?`<div class="card"><h2>昨日結算</h2>${S.summaries[0].notes.map(n=>`<div class="small">${esc(n)}</div>`).join("")}</div>`:""}
- <div class="card"><div class="row"><h2 class="grow">今日優先事項</h2><button class="sm pri" onclick="act('commNew')">＋ 快速新增</button></div>
- ${pri.length?pri.map(taskRow).join(""):'<div class="muted">沒有到期或緊急的委託。</div>'}
+ <div class="card"><div class="row"><h2 class="grow">今日優先任務</h2><button class="sm pri" onclick="act('commNew')">＋ 快速新增</button></div>
+ ${pri.length?pri.map(taskRow).join(""):'<div class="muted">目前沒有優先任務。</div>'}
  ${done.map(taskRow).join("")}</div>
- <div class="card"><h2>其他待辦</h2>${rest.length?rest.map(taskRow).join(""):'<div class="muted">沒有其他待辦。</div>'}</div>
- <div class="card"><div class="row"><h2 class="grow">接下來的日程</h2><button class="sm ghost" onclick="go('cal')">查看全部 ›</button></div>
- ${evs.length?evs.map(e=>`<div class="kv"><span>${e.time||"全天"}　${esc(e.title)}</span><span class="muted">${esc(e.place||"")}</span></div>`).join(""):'<div class="muted">今天沒有日程事件。</div>'}</div>
+ <div class="card"><h2>其他任務</h2>${rest.length?rest.map(taskRow).join(""):'<div class="muted">目前沒有其他任務。</div>'}</div>
+ <div class="card"><div class="row"><h2 class="grow">今日行程</h2><button class="sm ghost" onclick="go('cal')">查看全部 ›</button></div>
+ ${evs.length?evs.map(e=>`<div class="kv"><span>${e.time||"全天"}　${esc(e.title)}</span><span class="muted">${esc(e.place||"")}</span></div>`).join(""):'<div class="muted">今天沒有其他行程。</div>'}</div>
  ${mq?`<div class="card" onclick="go('char','main')"><h2>★ 主線進度</h2><div class="row"><span class="grow">${esc(mq.title)}</span><span class="muted">${esc((mq.chapters[mq.chapters.length-1]||{}).title||"")}</span></div></div>`:""}
- <div class="card"><h2>今日維持</h2>
+ <div class="card"><h2>生活紀錄</h2>
  <div class="kv"><span>💧 喝水 ${dayRec().water} / ${S.settings.waterGoal} ml</span><span><button class="sm" onclick="act('water',100)">+100</button> <button class="sm" onclick="act('water',250)">+250</button></span></div>
  <div class="kv"><span>🌙 睡眠 ${dayRec().sleep?dayRec().sleep.hours+" 小時":"未記錄"}</span><button class="sm" onclick="act('sleep')">記錄</button></div>
  <div class="kv"><span>🎲 骰子 ${S.dice} 次（剩餘 ${S.stepsLeft} 步）</span><button class="sm" onclick="go('town','adv')">前往冒險</button></div></div>`}
@@ -675,14 +675,14 @@ function boardHTML(){const filters=["全部","懸賞","每日","週期","計次"
  const paused=S.commissions.filter(c=>c.status==="paused");
  return topbar("佈告欄",`<button class="iconbtn" onclick="act('commNew')" aria-label="新增">＋</button>`)+
  `<div class="tabs">${filters.map(f=>`<button class="${view.boardFilter===f?"on":""}" onclick="view.boardFilter='${esc(f)}';render()">${esc(f)}</button>`).join("")}</div>
- <div class="tabs">${["盒子","四象限","屬性","到期日"].map(v=>`<button class="${view.boardView===v?"on":""}" onclick="view.boardView='${v}';render()">${v}檢視</button>`).join("")}
+ <div class="tabs">${[["盒子","列表檢視"],["四象限","四象限"],["屬性","依屬性排序"],["到期日","依期限排序"]].map(([v,n])=>`<button class="${view.boardView===v?"on":""}" onclick="view.boardView='${v}';render()">${n}</button>`).join("")}
  <button onclick="act('templates')">模板</button><button onclick="act('categories')">分類管理</button></div>
  ${view.boardView==="四象限"?["重要且緊急","重要不緊急","緊急不重要","不重要不緊急"].map((q,i)=>{
    const items=list.filter(c=>((c.important?0:2)+(c.urgent?0:1))===i);
    return `<div class="card"><h2>${q}</h2>${items.length?items.map(taskRow).join(""):'<div class="muted">空</div>'}</div>`}).join("")
-  :`<div class="card">${list.length?list.map(taskRow).join(""):'<div class="muted">佈告欄是空的，貼一張委託吧。</div>'}</div>`}
- ${paused.length?`<div class="card"><h2>暫停中</h2>${paused.map(taskRow).join("")}</div>`:""}
- <button class="pri" style="width:100%;padding:13px;border-radius:99px" onclick="act('commNew')">＋ 快速新增委託</button>`}
+  :`<div class="card">${list.length?list.map(taskRow).join(""):'<div class="muted">目前沒有委託。</div>'}</div>`}
+ ${paused.length?`<div class="card"><h2>已暫停的委託</h2>${paused.map(taskRow).join("")}</div>`:""}
+ <button class="pri" style="width:100%;padding:13px;border-radius:99px" onclick="act('commNew')">＋ 新增委託</button>`}
 /* ============ 日曆 ============ */
 function calHTML(){const d=parseD(view.calDate);const modes=[["month","月"],["week","週"],["day","日"],["agenda","議程"]];
  let body="";
@@ -723,24 +723,24 @@ function habitsHTML(){const t=today();const days=[];for(let i=view.habitDays-1;i
    return `<td><button class="cell ${v==="done"?"done":v==="skip"?"skip":""} ${ds===t?"today":""}" style="${schedDay?"":"opacity:.35"}" onclick="act('habitCell','${h.id}','${ds}')" aria-label="${esc(h.name)} ${ds}">${v==="done"?"✓":v==="skip"?"–":""}</button></td>`}).join("");
   return `<tr><td class="nm"><button class="chk ${log[t]==="done"?"done":""}" style="width:20px;height:20px;vertical-align:-4px" onclick="act('habitCell','${h.id}','${t}')">${log[t]==="done"?"✓":""}</button>
    ${esc(h.name)}<div class="muted">${h.target?h.target+" "+esc(h.unit||"")+" · ":""}共 ${total} 次${h.cleaning?" · 清潔":""}</div>
-   <button class="sm ghost" onclick="act('habitEdit','${h.id}')">編輯</button><button class="sm ghost" onclick="act('habitSkip','${h.id}')">跳過今天</button></td>${cells}</tr>`}).join("");
+   <button class="sm ghost" onclick="act('habitEdit','${h.id}')">編輯</button><button class="sm ghost" onclick="act('habitSkip','${h.id}')">今天略過</button></td>${cells}</tr>`}).join("");
  return topbar("習慣",`<button class="iconbtn" onclick="act('habitNew')" aria-label="新增習慣">＋</button>`)+
- `<div class="card"><div class="row"><span class="grow"><b>本週完成率</b></span><b>${pct}%</b><span class="muted">${doneW}/${sched}</span></div>
+ `<div class="card"><div class="row"><span class="grow"><b>本週紀錄</b></span><b>${pct}%</b><span class="muted">${doneW}/${sched}</span></div>
  <div class="bar" style="margin-top:6px"><i style="width:${pct}%;background:var(--green)"></i></div></div>
  <div class="tabs">${[14,28,105].map(n=>`<button class="${view.habitDays===n?"on":""}" onclick="view.habitDays=${n};render()">${n===105?"15 週":n+" 天"}</button>`).join("")}</div>
  ${S.habits.length?`<div class="hwrap"><table class="habits"><tr><th class="nm">習慣</th>${head}</tr>${rows}</table></div>`
-  :'<div class="card muted">還沒有習慣，新增一個吧。</div>'}
- <div class="card"><h2>特殊習慣</h2>
+  :'<div class="card muted">尚未建立習慣。</div>'}
+ <div class="card"><h2>生活紀錄</h2>
  <div class="kv"><span>💧 喝水 ${dayRec().water}/${S.settings.waterGoal} ml</span><span><button class="sm" onclick="act('water',100)">+100</button> <button class="sm" onclick="act('water',250)">+250</button> <button class="sm" onclick="act('waterCustom')">自訂</button></span></div>
  <div class="kv"><span>🌙 睡眠 ${dayRec().sleep?dayRec().sleep.hours+" 小時（精力 "+dayRec().sleep.pts+" 點）":"未記錄"}</span><button class="sm" onclick="act('sleep')">記錄睡眠</button></div>
- <div class="kv"><span>⚔ 運動打怪 ${dayRec().exercise?"今天已討伐":""}</span><button class="sm" onclick="go('town','hunt')">去討伐</button></div>
- <div class="kv"><span>⛏ 專注採集（零頭 ${S.focusCarry} 分鐘）</span><button class="sm" onclick="go('town','focus')">開始專注</button></div></div>`}
+ <div class="kv"><span>⚔ 運動打怪 ${dayRec().exercise?"今日已完成":""}</span><button class="sm" onclick="go('town','hunt')">前往運動</button></div>
+ <div class="kv"><span>⛏ 專注採集（已累積 ${S.focusCarry} 分鐘）</span><button class="sm" onclick="go('town','focus')">開始計時</button></div></div>`}
 /* ============ 角色 ============ */
 function charHTML(){const lp=levelProg(S.exp);
  const sub=view.sub||"overview";
  const nav=`<div class="tabs">${[["overview","總覽"],["main","主線"],["pets","寵物"],["stats","統計"],["ach","成就"],["bag","背包"]].map(([k,n])=>`<button class="${sub===k?"on":""}" onclick="view.sub='${k}';render()">${n}</button>`).join("")}</div>`;
  if(sub==="main")return topbar("主線任務")+nav+mainHTML();
- if(sub==="pets")return topbar("我的寵物")+nav+petsHTML();
+ if(sub==="pets")return topbar("寵物")+nav+petsHTML();
  if(sub==="stats")return topbar("統計")+nav+statsHTML();
  if(sub==="ach")return topbar("成就")+nav+achHTML();
  if(sub==="bag")return topbar("背包")+nav+bagHTML();
@@ -774,11 +774,11 @@ function charHTML(){const lp=levelProg(S.exp);
  <button style="margin-top:8px" onclick="act('appearance')">外觀設定</button></div>`}
 function mainHTML(){return (S.mainQuests.length?S.mainQuests.map(mq=>`<div class="card">
  <div class="row"><h2 class="grow">★ ${esc(mq.title)}</h2><button class="sm" onclick="act('mqEdit','${mq.id}')">編輯</button></div>
- ${mq.future?`<div class="small muted">未來想像：${esc(mq.future)}</div>`:""}
+ ${mq.future?`<div class="small muted">我的方向：${esc(mq.future)}</div>`:""}
  ${mq.chapters.map(ch=>`<div style="border-top:1px dashed var(--line);padding:7px 0">
   <div class="row"><b class="grow">${esc(ch.title)}</b><span class="pill">${ch.state}</span>
   <button class="sm" onclick="act('chapterState','${mq.id}','${ch.id}')">狀態</button></div>
-  ${(ch.must||[]).map((g,i)=>`<div class="kv"><span>必達：${esc(g.text)}</span><button class="sm" onclick="act('goalToggle','${mq.id}','${ch.id}',${i})">${g.done?"✓ 已達成":"未達成"}</button></div>`).join("")}
+  ${(ch.must||[]).map((g,i)=>`<div class="kv"><span>階段目標：${esc(g.text)}</span><button class="sm" onclick="act('goalToggle','${mq.id}','${ch.id}',${i})">${g.done?"✓ 已達成":"未達成"}</button></div>`).join("")}
   ${(ch.ref||[]).map(g=>`<div class="kv"><span class="muted">參考：${esc(g)}</span></div>`).join("")}
   <button class="sm ghost" onclick="act('goalAdd','${mq.id}','${ch.id}')">＋ 指標</button></div>`).join("")}
  <button class="sm" onclick="act('chapterAdd','${mq.id}')">＋ 新增章節</button></div>`).join("")
@@ -786,7 +786,7 @@ function mainHTML(){return (S.mainQuests.length?S.mainQuests.map(mq=>`<div class
  +(S.mainQuests.length<2?`<button class="pri" style="width:100%;padding:12px;border-radius:99px" onclick="act('mqNew')">＋ 新增主線（最多 2 條）</button>`:"")}
 function petsHTML(){const working=S.pets.filter(p=>p.state==="working"&&p.atHome!==false);
  const cost=working.reduce((s,p)=>s+(PETS[p.species].rare?5:7.5),0);
- return `<div class="card"><h2>工作配置</h2>
+ return `<div class="card"><h2>工作安排</h2>
  <div class="tabs">${["採集日","冒險日","戰鬥日","全部休息"].map(n=>`<button onclick="act('petPreset','${n}')">${n}</button>`).join("")}
  <button onclick="act('petPresetSave')">存目前為自訂</button>${Object.keys(S.petPresets).map(n=>`<button onclick="act('petPresetCustom','${esc(n)}')">${esc(n)}</button>`).join("")}</div>
  <div class="muted">工作中 ${working.length} 隻，食物成本約 ${cost} 金幣/天。同類效果完整累加、不遞減。</div></div>
@@ -827,19 +827,19 @@ function statsHTML(){const range=view.statsRange;const days=range==="week"?7:ran
  <div class="kv"><span>累計專注</span><b>${S.stats.focusMin} 分鐘</b></div>
  <div class="kv"><span>累計討伐</span><b>${S.stats.hunts} 次</b></div>
  <div class="kv"><span>累計步數 / 擲骰</span><b>${S.stats.steps} 步 / ${S.stats.rolls} 次</b></div>
- <div class="kv"><span>倒下</span><b>${S.faints} 次</b></div></div>
- <div class="card"><h2>流水帳（最近 30 筆）</h2>${S.ledger.slice(0,30).map(l=>`<div class="kv"><span>${esc(l.note)} <span class="muted">${l.date}</span></span><span>${l.coins?`<span class="coin">${l.coins>0?"+":""}${l.coins}</span>`:""} ${l.exp?`<span class="xp">★+${l.exp}</span>`:""}</span></div>`).join("")||'<div class="muted">還沒有紀錄。</div>'}</div>
+ <div class="kv"><span>倒下次數</span><b>${S.faints} 次</b></div></div>
+ <div class="card"><h2>收支與經驗紀錄（最近 30 筆）</h2>${S.ledger.slice(0,30).map(l=>`<div class="kv"><span>${esc(l.note)} <span class="muted">${l.date}</span></span><span>${l.coins?`<span class="coin">${l.coins>0?"+":""}${l.coins}</span>`:""} ${l.exp?`<span class="xp">★+${l.exp}</span>`:""}</span></div>`).join("")||'<div class="muted">還沒有紀錄。</div>'}</div>
  <div class="card"><h2>結算摘要</h2>${S.summaries.slice(0,7).map(s=>`<div class="small"><b>${s.date}</b>：${s.notes.map(esc).join("；")}</div>`).join("")||'<div class="muted">還沒有結算。</div>'}</div>`}
 function achHTML(){return `<div class="card"><h2>系統成就</h2>${ACH.map(([id,name])=>`<div class="kv"><span>${S.achGot.includes(id)?"🏆":"☆"} ${name}</span><span class="muted">${S.achGot.includes(id)?"已解鎖":""}</span></div>`).join("")}</div>
  <div class="card"><h2>自訂成就</h2>${S.achCustom.map((a,i)=>`<div class="kv"><span>${a.done?"🏆":"☆"} ${esc(a.name)}</span><button class="sm" onclick="act('achCustomToggle',${i})">${a.done?"取消":"達成"}</button></div>`).join("")}
  <button class="sm" onclick="act('achCustomAdd')">＋ 新增自訂成就</button></div>`}
 /* ============ 小鎮 ============ */
-function npcLine(id){if(S.cleanliness<=2)return"（皺眉）你身上有點味道，先整理一下吧。";
+function npcLine(id){if(S.cleanliness<=2)return["（皺眉）你身上有股味道……先去整理一下吧。","（掩住鼻子）等等，你是不是該洗洗了？","（退後一步）你身上也太髒了吧！快去整理一下！"][[...id].reduce((a,c)=>a+c.charCodeAt(0),0)%3];
  const aff=S.npc.aff[id]||0;
- return {guide:"有問題隨時問我。委託在佈告欄，休息去旅館。",
- cook:aff>=50?"今天的餐點特別好吃喔。":"餓了就吃，餐點補 3 格飽食。",
- smith:"武器越好，打怪戰利品越多。",inn:"住一晚 40 金幣，整天好好休息。",
- shop:"乾糧 15 金幣，食材也有賣。"}[id]||""}
+ return {guide:"想找委託可以去公會佈告欄，累了也能到旅館休息。",
+ cook:aff>=50?"今天的餐點特別好吃喔。":"今天想吃點什麼？餐點可以補充飽食度。",
+ smith:"想提升戰鬥收穫？不妨看看有沒有合適的裝備。",inn:"需要休息的話，今晚就住下來吧。",
+ shop:"乾糧和食材都在這裡，需要什麼就看看吧。"}[id]||""}
 function townHTML(){const sub=view.sub;
  if(sub)return facilityHTML(sub);
  const labels=[["guild","公會",50,26],["shop","商店街",76,40],["canteen","食堂",22,42],["inn","旅館",78,66],["smith","鐵匠鋪",24,70],["gacha","抽獎屋",50,84]];
@@ -855,15 +855,15 @@ function npcCard(id){const npc=NPCS.find(n=>n.id===id);if(!npc)return"";
  return `<div class="card"><div class="row"><span style="font-size:26px">☺</span><div class="grow"><b>${npc.name}</b>
  <span class="muted">好感 ${S.npc.aff[id]||0}/100</span><div class="bubble" style="margin-top:4px">${npcLine(id)}</div></div></div></div>`}
 function ensureNpc(){const t=today();if(S.npc.date===t)return;S.npc.date=t;
- const pool=[["cook","收集 3 份食材","ing",3,25],["smith","討伐 1 次","hunt",1,25],["inn","在目標時段睡覺","sleep",1,20],
- ["shop","完成 3 張委託","comm",3,30],["guide","清理 1 張逾期委託","overdue",1,35],["cook","喝水達標","water",1,15]];
+ const pool=[["cook","收集食材 × 3","ing",3,25],["smith","完成一次討伐","hunt",1,25],["inn","依設定時段完成睡眠紀錄","sleep",1,20],
+ ["shop","完成委託 × 3","comm",3,30],["guide","處理一項逾期委託","overdue",1,35],["cook","達成喝水目標","water",1,15]];
  S.npc.list=pool.sort(()=>Math.random()-.5).slice(0,3).map(([npc,title,kind,target,coins])=>({id:uid(),npc,title,kind,target,coins,done:false}));
  save()}
 function facilityHTMLBase(sub){ensureNpc();
  if(sub==="guild")return facHead("公會")+npcCard("guide")+
-  `<div class="card"><h2>NPC 委託（每日刷新）</h2>${S.npc.list.map(q=>{const npc=NPCS.find(n=>n.id===q.npc);
+  `<div class="card"><h2>今日委託</h2>${S.npc.list.map(q=>{const npc=NPCS.find(n=>n.id===q.npc);
    return `<div class="kv"><span>${esc(q.title)} <span class="muted">— ${npc.name}</span></span>
-   ${q.done?'<span class="muted">已完成</span>':`<button class="sm pri" onclick="act('npcClaim','${q.id}')">交付（${q.coins} 金幣）</button>`}</div>`}).join("")}</div>
+   ${q.done?'<span class="muted">已完成</span>':`<button class="sm pri" onclick="act('npcClaim','${q.id}')">領取獎勵（${q.coins} 金幣）</button>`}</div>`}).join("")}</div>
   <button class="pri" style="width:100%;padding:12px;border-radius:99px" onclick="go('board')">去佈告欄</button>`;
  if(sub==="shop")return facHead("商店街")+npcCard("shop")+`
   <div class="card"><h2>公會商店</h2><div class="grid2">
@@ -871,37 +871,37 @@ function facilityHTMLBase(sub){ensureNpc();
    `<div class="shopitem"><b>${n}</b><div class="muted">${d}</div><div class="row"><span class="coin">● ${p}</span><button class="sm pri" onclick="act('buy','${k}',${p})">購買</button></div></div>`).join("")}
   <div class="shopitem"><b>基礎裝飾</b><div class="muted">房間小擺飾</div><div class="row"><span class="coin">● 200</span><button class="sm pri" onclick="act('buyDecor')">購買</button></div></div>
   </div></div>
-  <div class="card"><h2>小攤販 — 真實獎勵兌換</h2>
+  <div class="card"><h2>個人獎勵商店</h2>
   ${S.rewards.length?S.rewards.map(r=>`<div class="kv"><span>${esc(r.name)} <span class="muted">約 ${Math.max(1,Math.ceil(r.price/78))} 天</span></span>
    <span><span class="coin">● ${r.price}</span> <button class="sm pri" onclick="act('redeem','${r.id}')">兌換</button>
-   <button class="sm ghost" onclick="act('rewardDel','${r.id}')">刪</button></span></div>`).join(""):'<div class="muted">還沒有設定真實獎勵。</div>'}
-  <button class="sm" style="margin-top:7px" onclick="act('rewardAdd')">＋ 設定獎勵</button>
+   <button class="sm ghost" onclick="act('rewardDel','${r.id}')">刪</button></span></div>`).join(""):'<div class="muted">尚未設定獎勵。</div>'}
+  <button class="sm" style="margin-top:7px" onclick="act('rewardAdd')">＋ 新增獎勵</button>
   ${S.redeemed.length?`<h3>兌換紀錄</h3>${S.redeemed.slice(0,10).map(r=>`<div class="small">${r.date} ${esc(r.name)}（${r.price} 金幣）</div>`).join("")}`:""}</div>
   <button class="card" style="width:100%;text-align:left" onclick="go('town','gacha')"><b>🎁 抽獎屋</b><br><span class="muted">服裝 / 家具 / 道具 / 稀有寵物</span></button>`;
  if(sub==="canteen")return facHead("食堂")+npcCard("cook")+`
   <div class="card"><h2>餐點（40 金幣，+3 飽食，可囤）</h2>
   <div class="kv"><span>持有餐點 × ${S.inv.meal}，乾糧 × ${S.inv.dry}，食材 × ${S.inv.ing}</span>
-  <button class="sm pri" onclick="act('buyMeal')">買餐點</button></div>
+  <button class="sm pri" onclick="act('buyMeal')">購買餐點</button></div>
   <div class="row"><button class="sm" onclick="act('eat','dry')">吃乾糧</button><button class="sm" onclick="act('eat','meal')">吃餐點</button></div>
   <h3>餐點加成（三選一，當日）</h3><div class="tabs">
   ${[["exp","經驗 +10%"],["gather","採集稀有率 +5%"],["hunt","打怪金幣 +10%"]].map(([k,n])=>`<button class="${S.buff===k&&S.buffDate===today()?"on":""}" onclick="act('buff','${k}')">${n}</button>`).join("")}</div></div>
-  <div class="card"><h2>自己料理</h2>${RECIPES.map(r=>{const owned=S.recipesOwned.includes(r.name);
+  <div class="card"><h2>自行料理</h2>${RECIPES.map(r=>{const owned=S.recipesOwned.includes(r.name);
    return `<div class="kv"><span>${r.name} <span class="muted">食材 ${r.ing} → 餐點（+${r.sat} 飽食）</span></span>
    ${owned?`<button class="sm pri" onclick="act('cook','${r.name}')">料理</button>`
-    :`<button class="sm" onclick="act('buyRecipe','${r.name}')">學配方 ${r.price} 金幣${r.req?"（"+r.req[0]+" Lv."+r.req[1]+"）":""}</button>`}</div>`}).join("")}</div>
-  ${S.pets.some(p=>p.atHome===false)?`<div class="card"><h2>在食堂打工的寵物</h2>${S.pets.filter(p=>p.atHome===false).map(p=>
+    :`<button class="sm" onclick="act('buyRecipe','${r.name}')">學習配方 ${r.price} 金幣${r.req?"（"+r.req[0]+" Lv."+r.req[1]+"）":""}</button>`}</div>`}).join("")}</div>
+  ${S.pets.some(p=>p.atHome===false)?`<div class="card"><h2>正在食堂工作的寵物</h2>${S.pets.filter(p=>p.atHome===false).map(p=>
    `<div class="kv"><span>${esc(p.name)}（${p.species}）</span><button class="sm pri" onclick="act('petFeed','${p.id}','dry')">餵乾糧帶回家</button></div>`).join("")}</div>`:""}`;
  if(sub==="inn"){const r=dayRec();return facHead("旅館")+npcCard("inn")+`
   <div class="card"><h2>住宿（40 金幣 / 完整遊戲日）</h2>
-  ${innToday()?`<p>今天住宿中：狀態不下降、收益暫停，生活紀錄照常可填。</p><button onclick="act('innCheckout')">提前退房（不退款）</button>`
+  ${innToday()?`<p>今日住宿中：角色狀態不會下降，收益暫停，生活紀錄仍可正常使用。</p><button onclick="act('innCheckout')">提前退房（不退款）</button>`
    :S.innReserved?`<p>已預約 ${fmtD(S.innReserved)} 住宿。</p><button onclick="act('innCancel')">取消預約（退款）</button>`
-   :`<p class="small">${r.gained?"今天已領過收益，只能預約下一個遊戲日。":"今天尚未領收益，可以開啟今天的住宿。"}</p>
+   :`<p class="small">${r.gained?"今天已領過收益，只能預約下一個遊戲日。":"今天尚未領收益，可以入住今天。"}</p>
      <button class="pri" onclick="act('innStay')">${r.gained?"預約明天住宿":"今天住宿"}</button>`}</div>
   <div class="card"><h2>長假模式</h2>
   ${S.longLeave?`<p>長假中（${esc(S.longLeave.reason)}，自 ${S.longLeave.from}）。狀態不下降、不發獎勵。</p><button class="pri" onclick="act('leaveEnd')">結束長假</button>`
-   :`<p class="small">生病、旅行、搬家等無法經營生活的期間使用，不收金幣。</p><button onclick="act('leaveStart')">開啟長假</button>`}</div>`}
+   :`<p class="small">生病、旅行、搬家等無法經營生活的期間使用，不收金幣。</p><button onclick="act('leaveStart')">開始長假</button>`}</div>`}
  if(sub==="smith")return facHead("鐵匠鋪")+npcCard("smith")+`
-  <div class="card"><h2>裝備（合成/購買）</h2><div class="grid2">${EQUIP.map(e=>{const owned=S.equip.owned.includes(e.id);
+  <div class="card"><h2>裝備商店</h2><div class="grid2">${EQUIP.map(e=>{const owned=S.equip.owned.includes(e.id);
    const equipped=S.equip.equipped[e.slot]===e.id;const reqOk=!e.req||attrLv(e.req[0])>=e.req[1];
    return `<div class="shopitem"><b>${e.name}</b> <span class="muted">${e.slot}</span>
    <div class="muted">${e.bonus?"打怪戰利品/金幣 +"+e.bonus+"%":e.desc}${e.req?" · 需"+e.req[0]+" Lv."+e.req[1]:""}</div>
@@ -955,13 +955,13 @@ function advHTML(){const map=MAPS[S.curMap];const pos=S.maps[S.curMap].pos;
  <div class="board" style="margin-top:8px">${grid}</div>
  <div class="row" style="margin-top:10px"><span class="grow">🎲 可擲 ${S.dice} 次 · 剩餘 ${S.stepsLeft} 步</span>
  <button class="pri" onclick="act('roll')" ${S.dice?"":"disabled"}>擲骰</button></div>
- <div class="inline" style="margin-top:8px"><input type="number" id="stepsIn" placeholder="輸入今天步數" min="0">
- <button class="gold" onclick="act('addSteps')">加入步數</button></div>
- <div class="muted">每 ${stepNeed()} 步一次擲骰（手動輸入）</div></div>
+ <div class="inline" style="margin-top:8px"><input type="number" id="stepsIn" placeholder="輸入今日步數" min="0">
+ <button class="gold" onclick="act('addSteps')">更新步數</button></div>
+ <div class="muted">每累積 ${stepNeed()} 步可擲骰一次</div></div>
  <div class="card"><h2>地圖</h2>${MAPS.map((m,i)=>{const un=mapUnlocked(i);
-  return `<div class="kv"><span>${i+1}. ${m[0]} <span class="muted">${un?"位置 "+S.maps[i].pos+" · "+S.maps[i].laps+" 圈":"Lv."+m[1]+" 或 "+m[2]+" Lv."+m[3]+" 解鎖"}</span></span>
+  return `<div class="kv"><span>${i+1}. ${m[0]} <span class="muted">${un?"位置 "+S.maps[i].pos+" · 完成 "+S.maps[i].laps+" 圈":"Lv."+m[1]+" 或 "+m[2]+" Lv."+m[3]+" 解鎖"}</span></span>
   ${un?`<button class="sm ${i===S.curMap?"":"pri"}" onclick="S.curMap=${i};save();render()">${i===S.curMap?"目前":"前往"}</button>`:""}</div>`}).join("")}</div>
- <div class="card"><h2>冒險紀錄</h2>${S.advLog.slice(0,12).map(l=>`<div class="small">${esc(l)}</div>`).join("")||'<div class="muted">還沒有冒險紀錄。</div>'}</div>`}
+ <div class="card"><h2>冒險紀錄</h2>${S.advLog.slice(0,12).map(l=>`<div class="small">${esc(l)}</div>`).join("")||'<div class="muted">尚無冒險紀錄。</div>'}</div>`}
 function mapUnlocked(i){const m=MAPS[i];if(i===0)return true;
  if(levelOf(S.exp)>=m[1])return true;
  if(m[2]==="任一")return ATTRS.some(a=>attrLv(a)>=m[3]);
@@ -973,15 +973,15 @@ function focusHTML(){const fs=S.focusSession;
  return facHead("專注採集")+`<div class="card" style="text-align:center">
  <div class="tabs" style="justify-content:center">${Object.keys(GATHER).map(g=>`<button class="${(fs?fs.type:view.gather||"釣魚")===g?"on":""}" onclick="view.gather='${g}';render()" ${fs?"disabled":""}>${g}</button>`).join("")}</div>
  <div class="big" id="focusTime">${fs?focusElapsed():"00:00"}</div>
- <div class="muted">每累積 25 分鐘採集一次，無每日上限。零頭 ${S.focusCarry} 分鐘。</div>
+ <div class="muted">累積專注 25 分鐘，可進行一次採集。已累積 ${S.focusCarry} 分鐘。</div>
  ${fs?`<div class="row" style="justify-content:center;margin-top:10px">
    <button onclick="act('focusPause')">${fs.pausedAt?"繼續":"暫停"}</button>
-   <button class="pri" onclick="act('focusEnd')">結束並採集</button></div>`
+   <button class="pri" onclick="act('focusEnd')">結束計時並領取採集結果</button></div>`
   :`<div class="row" style="justify-content:center;margin-top:10px">
    <button class="pri" onclick="act('focusStart',25)">番茄鐘 25 分</button>
-   <button onclick="act('focusStart',0)">正計時</button></div>`}
+   <button onclick="act('focusStart',0)">自由計時</button></div>`}
  </div>
- <div class="card"><h2>採集紀錄</h2>${S.records.filter(r=>r.kind==="gather").slice(0,12).map(r=>`<div class="small">${r.date} ${esc(r.text)}</div>`).join("")||'<div class="muted">還沒有採集紀錄。</div>'}</div>`}
+ <div class="card"><h2>採集紀錄</h2>${S.records.filter(r=>r.kind==="gather").slice(0,12).map(r=>`<div class="small">${r.date} ${esc(r.text)}</div>`).join("")||'<div class="muted">尚無採集紀錄。</div>'}</div>`}
 function focusElapsed(){const fs=S.focusSession;if(!fs)return"00:00";
  const end=fs.pausedAt||Date.now();const sec=Math.floor((end-fs.start-fs.pausedTotal)/1000);
  return pad(Math.floor(sec/60))+":"+pad(sec%60)}
@@ -991,8 +991,8 @@ function tickFocus(){clearInterval(focusTimer);if(!S.focusSession)return;
   el.textContent=focusElapsed();
   const fs=S.focusSession;if(fs.target&&!fs.pausedAt&&(Date.now()-fs.start-fs.pausedTotal)>=fs.target*60000){act("focusEnd")}},1000)}
 function huntHTML(){const elite=attrLv("體魄")>=5;
- return facHead("運動打怪")+`<div class="card"><h2>討伐課表</h2>
- <div class="muted">小運動打小怪（10 金幣），大運動打精英怪（25 金幣）${elite?"":"，體魄 Lv.5 解鎖精英怪"}。武器提高戰利品。</div>
+ return facHead("運動打怪")+`<div class="card"><h2>今日訓練</h2>
+ <div class="muted">不同訓練量對應不同討伐獎勵（小怪 10 金幣，精英怪 25 金幣）${elite?"":"，體魄 Lv.5 解鎖精英怪"}。武器提高戰利品。</div>
  ${MOVES.map(([n,d],i)=>`<div class="kv"><span><b>${n}</b><br><span class="muted">${d}</span></span>
  <span class="row"><input type="number" id="mv${i}" value="0" min="0" max="10" style="width:58px"><span class="muted">組</span></span></div>`).join("")}
  <label>運動分鐘數</label><input type="number" id="huntMin" value="10" min="0">
@@ -1004,13 +1004,13 @@ function tutorialHTML(){
  const main=S.mainQuests[0];
  const firstTask=S.commissions.find(c=>c.mainQuestId===(main&&main.id))||S.commissions[S.commissions.length-1];
  const steps=[
-  {eyebrow:"YOUR STORY",title:"先想像，你想走向怎樣的生活？",desc:"DAY 不要求你先訂出完美計畫。先寫下一個方向就好；它可以很模糊，也可以隨時改變。",field:"future",ph:"例如：想成為能穩定創作、也照顧好生活的人",hint:"這是你的故事起點，不是必須遵守的規則。"},
+  {eyebrow:"YOUR STORY",title:"先想像，你想走向怎樣的生活？",desc:"先寫下你目前想前進的方向。之後可以隨時修改。",field:"future",ph:"例如：想成為能穩定創作、也照顧好生活的人",hint:"這是你的故事起點，不是必須遵守的規則。"},
   {eyebrow:"MAIN QUEST",title:"替這段人生寫下主線劇情",desc:"主線是你這一階段最想投入的長期方向。它可以是一個目標、一段旅程，或你想持續經營的生活篇章。",field:"year",ph:"例如：完成自己的第一部畢業作品",hint:"這一步會建立你的主線任務。先寫一條就好，之後還能新增、修改或重新安排。"},
-  {eyebrow:"CHAPTER",title:"把主線分成現在這一章",desc:"章節讓大方向變得比較容易前進。可以用月份、階段，或任何對你有意義的名稱。",field:"chapter",ph:"例如：完成分鏡與主要畫面",hint:"章節不是期限，也不是進度考核；它只是幫你整理故事目前走到哪裡。"},
-  {eyebrow:"SIDE QUEST",title:"從一件小事開始冒險",desc:"把眼前能做的一件事寫成委託。它可以連結主線，也可以只是生活中的小事。",field:"task",ph:"例如：整理桌面 5 分鐘",hint:"不用把所有待辦一次寫完。先有一張委託就足夠。"},
+  {eyebrow:"CHAPTER",title:"把主線分成現在這一章",desc:"章節讓大方向變得比較容易前進。可以用月份、階段，或任何對你有意義的名稱。",field:"chapter",ph:"例如：完成分鏡與主要畫面",hint:"章節用來整理主線的不同階段，可以依照實際進度調整。"},
+  {eyebrow:"SIDE QUEST",title:"從一件小事開始冒險",desc:"把眼前能做的一件事寫成委託。它可以連結主線，也可以只是生活中的小事。",field:"task",ph:"例如：整理桌面 5 分鐘",hint:"先建立一張委託，其他任務可以之後再新增。"},
   {eyebrow:"REWARD",title:"替努力準備一個小獎勵",desc:"你可以把想要的休息、點心或小物放進獎勵清單，完成委託後累積金幣，再決定要不要兌換。",field:"reward",ph:"例如：看一集喜歡的動畫",hint:"獎勵完全由你決定；不設定也沒關係。",price:true},
   {eyebrow:"HOW TO PLAY",title:"接下來，讓角色陪你一起走",desc:"你已經建立了故事方向與第一張委託。接下來回到任務頁，試著完成一件小事；完成委託會得到金幣與經驗，角色也會慢慢成長。",hint:"其他功能都可以之後再探索。食堂、旅館、裝備和冒險不是每日必做清單，沒空時也可以先放著。",practice:true},
-  {eyebrow:"READY",title:"你的冒險，從這裡開始",desc:"主線可以慢慢寫，章節可以隨時調整，委託也能新增、延期或取消。DAY 是用來協助生活的，不是另一份需要完成的作業。",hint:"想重新看教學時，可以到設定裡選擇「重看新手教學」。",finish:true}
+  {eyebrow:"READY",title:"你的冒險，從這裡開始",desc:"主線可以慢慢寫，章節可以隨時調整，委託也能新增、延期或取消。DAY 是你的生活管理工具，可以依照自己的習慣使用。",hint:"想重新看教學時，可以到設定裡選擇「重看新手教學」。",finish:true}
  ];
  const data=steps[step];
  const progress=Array.from({length:7},(_,i)=>`<span class="tut-dot ${i<=step?'is-done':''} ${i===step?'is-current':''}"></span>`).join("");
@@ -1037,11 +1037,11 @@ function notifications(){const t=today();const n=[];const on=S.settings.notify;
    .forEach(c=>n.push({kind:"委託到期",text:(c.due<t?"逾期：":"今天到期：")+c.title}));
  if(on.habit)S.habits.filter(h=>h.days.includes(parseD(t).getDay())&&!(S.habitLog[h.id]||{})[t])
    .forEach(h=>n.push({kind:"習慣提醒",text:"今天還沒做："+h.name}));
- if(on.sleep&&!dayRec().sleep)n.push({kind:"睡眠提醒",text:"還沒記錄昨晚睡眠"});
- if(on.water&&dayRec().water<S.settings.waterGoal)n.push({kind:"喝水提醒",text:"喝水 "+dayRec().water+"/"+S.settings.waterGoal+" ml"});
- if(on.status){if(S.satiety<=3)n.push({kind:"狀態過低",text:"飽食只剩 "+S.satiety+" 格"});
-   if(S.cleanliness<=2)n.push({kind:"狀態過低",text:"清潔只剩 "+S.cleanliness+" 格，NPC 會嫌棄"})}
- if(on.dice&&S.dice>0)n.push({kind:"冒險",text:"有 "+S.dice+" 次骰子可以擲"});
+ if(on.sleep&&!dayRec().sleep)n.push({kind:"睡眠提醒",text:"尚未記錄昨晚的睡眠"});
+ if(on.water&&dayRec().water<S.settings.waterGoal)n.push({kind:"喝水提醒",text:"喝水紀錄："+dayRec().water+" / "+S.settings.waterGoal+" ml"});
+ if(on.status){if(S.satiety<=3)n.push({kind:"狀態過低",text:"飽食度偏低：剩餘 "+S.satiety+" / 10"});
+   if(S.cleanliness<=2)n.push({kind:"狀態過低",text:"清潔度偏低，NPC 可能會嫌棄你"})}
+ if(on.dice&&S.dice>0)n.push({kind:"冒險",text:"還有 "+S.dice+" 次冒險機會可以使用"});
  if(on.npc){ensureNpc();S.npc.list.filter(q=>!q.done).forEach(q=>n.push({kind:"NPC 委託",text:q.title}))}
  return n}
 /* ============ 對話框表單 ============ */
@@ -1078,9 +1078,9 @@ function act(name,a,b){const t=today();
  case "commNew":commForm();break;
  case "commEdit":{const c=S.commissions.find(x=>x.id===a);if(c)commForm(c);break}
  case "templates":openDlg(`<h2>常用委託模板</h2>${S.templates.map((tp,i)=>`<div class="kv"><span>${esc(tp.title)} <span class="muted">${tp.type} ${tp.diff}</span></span>
-   <span><button class="sm pri" onclick="act('tplUse',${i})">建立</button><button class="sm ghost" onclick="S.templates.splice(${i},1);save();act('templates')">刪</button></span></div>`).join("")||'<div class="muted">還沒有模板。在委託編輯裡可存成模板。</div>'}
+   <span><button class="sm pri" onclick="act('tplUse',${i})">建立</button><button class="sm ghost" onclick="S.templates.splice(${i},1);save();act('templates')">刪</button></span></div>`).join("")||'<div class="muted">尚無模板。可以在委託編輯視窗中儲存常用設定。</div>'}
    <div class="row" style="margin-top:12px"><button class="grow" onclick="closeDlg()">關閉</button></div>`);break;
- case "tplUse":{const tp=S.templates[a];S.commissions.push(newComm({...tp}));save();closeDlg();render();toast("已建立委託");break}
+ case "tplUse":{const tp=S.templates[a];S.commissions.push(newComm({...tp}));save();closeDlg();render();toast("委託已建立。");break}
  case "categories":formDlg("分類管理（逗號分隔）",[{k:"cats",label:"分類盒子",val:S.categories.join(",")}],v=>{
    S.categories=v.cats.split(/[,，]/).map(s=>s.trim()).filter(Boolean);save();render()});break;
  case "eventNew":eventForm();break;
@@ -1101,27 +1101,27 @@ function act(name,a,b){const t=today();
    S.habitLog[h.id]=S.habitLog[h.id]||{};S.habitLog[h.id][t]="skip";save();render();toast("今天跳過 "+h.name);break}
  case "water":{const r=dayRec();r.water+=a;
    if(r.water>=S.settings.waterGoal&&!r.waterReward){r.waterReward=1;S.stats.waterOk++;
-     const g=gain(3,5,"喝水達標","生活");if(!g.paused)toast("喝水達標！精力 +1，+3 金幣 +5 經驗")}
+     const g=gain(3,5,"達成喝水目標","生活");if(!g.paused)toast("達成喝水目標！精力 +1，+3 金幣 +5 經驗")}
    save();render();break}
  case "waterCustom":formDlg("自訂喝水量",[{k:"ml",label:"毫升",type:"number",val:250}],v=>act("water",+v.ml||0));break;
  case "sleep":sleepForm();break;
- case "eat":{const key=a;if(S.inv[key]<=0){toast(key==="dry"?"沒有乾糧，去公會商店買":"沒有餐點，去食堂買或料理");break}
+ case "eat":{const key=a;if(S.inv[key]<=0){toast(key==="dry"?"沒有乾糧了，可以到公會商店購買。":"沒有餐點了，可以到食堂購買或自行料理。");break}
    const add=key==="dry"?1:3;
    if(S.satiety+add>10&&!confirm("飽食會超過上限，超出的部分浪費。確定吃？"))break;
    S.inv[key]--;S.satiety=Math.min(10,S.satiety+add);if(S.down){S.down=0;toast("吃飽爬起來了")}else toast("飽食 "+S.satiety+"/10");save();render();break}
  case "buy":{if(spend(b,"購買")){S.inv[a]++;save();render()}break}
- case "buyMeal":{if(spend(40,"買餐點")){S.inv.meal++;save();render()}break}
+ case "buyMeal":{if(spend(40,"購買餐點")){S.inv.meal++;save();render()}break}
  case "buyDecor":{if(spend(200,"買裝飾")){S.furniture.push("小擺飾"+(S.furniture.length+1));save();render();toast("已放進房間")}break}
  case "buff":S.buff=a;S.buffDate=t;save();render();toast("今日加成已設定（吃餐點後生效概念，今日適用）");break;
  case "cook":{const r=RECIPES.find(x=>x.name===a);let need=r.ing;
    if(S.equip.equipped["廚具"]==="pot"&&!S.equip.damaged["pot"])need=Math.max(1,need-1);
    const slime=S.pets.find(p=>p.species==="史萊姆"&&p.state==="working"&&p.atHome!==false);
    if(slime&&Math.random()<.2){need=Math.max(0,need-1);toast("史萊姆幫忙省下一份食材")}
-   if(S.inv.ing<need){toast("食材不足（需要 "+need+"）");break}
-   S.inv.ing-=need;S.inv.meal++;save();render();toast("料理完成：餐點 +1");break}
+   if(S.inv.ing<need){toast("食材不足，還需要 "+need+" 份。");break}
+   S.inv.ing-=need;S.inv.meal++;save();render();toast("料理完成，獲得餐點 × 1。");break}
  case "buyRecipe":{const r=RECIPES.find(x=>x.name===a);
    if(r.req&&attrLv(r.req[0])<r.req[1]){toast("需要"+r.req[0]+" Lv."+r.req[1]);break}
-   if(spend(r.price,"學配方")){S.recipesOwned.push(r.name);save();render()}break}
+   if(spend(r.price,"學習配方")){S.recipesOwned.push(r.name);save();render()}break}
  case "rewardAdd":formDlg("設定真實獎勵",[{k:"name",label:"獎勵名稱"},{k:"price",label:"價格（金幣）",type:"number",val:300}],v=>{
    if(v.name.trim()){S.rewards.push({id:uid(),name:v.name.trim(),price:+v.price||300});save();render()}});break;
  case "rewardDel":S.rewards=S.rewards.filter(r=>r.id!==a);save();render();break;
@@ -1131,10 +1131,10 @@ function act(name,a,b){const t=today();
    if(dayRec().gained)S.innReserved=addDays(t,1);else S.innDates[t]=1;
    save();render();toast(S.innReserved?"已預約明天住宿":"今天住旅館，好好休息");break}
  case "innCancel":S.innReserved="";S.coins+=40;ledger("取消住宿退款",40,0,"旅館");save();render();break;
- case "innCheckout":delete S.innDates[t];save();render();toast("已退房，恢復正常收益與結算");break;
- case "leaveStart":formDlg("開啟長假",[{k:"reason",label:"原因",ph:"生病/旅行/搬家"}],v=>{
+ case "innCheckout":delete S.innDates[t];save();render();toast("已退房，恢復正常收益與每日結算。");break;
+ case "leaveStart":formDlg("開始長假",[{k:"reason",label:"原因",ph:"生病/旅行/搬家"}],v=>{
    S.longLeave={reason:v.reason||"長假",from:t};save();render()});break;
- case "leaveEnd":S.longLeave=null;S.lastSettled=t;save();render();toast("長假結束，從今天重新開始");break;
+ case "leaveEnd":S.longLeave=null;S.lastSettled=t;save();render();toast("長假結束，今天起恢復正常生活。");break;
  case "npcClaim":{const q=S.npc.list.find(x=>x.id===a);if(!q||q.done)break;
    if(!npcQuestMet(q)){toast("還沒達成："+q.title);break}
    q.done=true;const g=gain(q.coins,10,"NPC委託："+q.title);
@@ -1145,7 +1145,7 @@ function act(name,a,b){const t=today();
    if(spend(e.price,"買裝備："+e.name)){S.equip.owned.push(e.id);S.equip.equipped[e.slot]=e.id;save();render()}break}
  case "equip":{const e=EQUIP.find(x=>x.id===a);S.equip.equipped[e.slot]=e.id;save();render();break}
  case "repair":{const e=EQUIP.find(x=>x.id===a);
-   if(spend(repairCost(e),"修理："+e.name)){delete S.equip.damaged[e.id];save();render();toast("修理完成")}break}
+   if(spend(repairCost(e),"修理："+e.name)){delete S.equip.damaged[e.id];save();render();toast("裝備修理完成。")}break}
  case "toolUp":{const lv=S.tools[a]||0;const price=[100,250,500][lv];
    if(lv>=2&&attrLv("專注")<5){toast("高級工具需專注 Lv.5 才能製作");break}
    const matName=Object.values(S.inv.mat).reduce((s,n)=>s+n,0);
@@ -1178,13 +1178,13 @@ function act(name,a,b){const t=today();
    S.pets.forEach(p=>{p.state=map[a].includes(p.species)&&p.atHome!==false?"working":"resting";
      if(p.state==="working"&&!innToday()){p.worked=p.worked||{};p.worked[t]=1}});
    save();render();toast("已套用「"+a+"」");break}
- case "petPresetSave":formDlg("存工作配置",[{k:"name",label:"配置名稱"}],v=>{
+ case "petPresetSave":formDlg("存工作安排",[{k:"name",label:"配置名稱"}],v=>{
    if(v.name.trim()){S.petPresets[v.name.trim()]=S.pets.filter(p=>p.state==="working").map(p=>p.id);save();render()}});break;
  case "petPresetCustom":{const ids=S.petPresets[a]||[];
    S.pets.forEach(p=>{p.state=ids.includes(p.id)&&p.atHome!==false?"working":"resting";
      if(p.state==="working"&&!innToday()){p.worked=p.worked||{};p.worked[t]=1}});
    save();render();break}
- case "addSteps":{const v=+document.getElementById("stepsIn").value||0;if(v<=0){toast("輸入步數");break}
+ case "addSteps":{const v=+document.getElementById("stepsIn").value||0;if(v<=0){toast("請輸入步數。");break}
    S.stepsLeft+=v;S.stats.steps+=v;const need=stepNeed();
    while(S.stepsLeft>=need){S.stepsLeft-=need;S.dice++}
    save();render();toast("加入 "+v+" 步，可擲骰 "+S.dice+" 次");break}
@@ -1196,10 +1196,10 @@ function act(name,a,b){const t=today();
    save();render();break}
  case "focusEnd":endFocus();break;
  case "hunt":hunt(a);break;
- case "mqNew":formDlg("新增主線",[{k:"title",label:"主線（人生方向）"},{k:"future",label:"未來想像",type:"area"}],v=>{
+ case "mqNew":formDlg("新增主線",[{k:"title",label:"主線（人生方向）"},{k:"future",label:"我的方向",type:"area"}],v=>{
    if(v.title.trim()&&S.mainQuests.length<2){S.mainQuests.push({id:uid(),title:v.title.trim(),future:v.future,chapters:[]});save();render()}});break;
  case "mqEdit":{const mq=S.mainQuests.find(x=>x.id===a);if(!mq)break;
-   formDlg("編輯主線",[{k:"title",label:"主線",val:mq.title},{k:"future",label:"未來想像",type:"area",val:mq.future}],v=>{
+   formDlg("編輯主線",[{k:"title",label:"主線",val:mq.title},{k:"future",label:"我的方向",type:"area",val:mq.future}],v=>{
      mq.title=v.title;mq.future=v.future;save();render()},
      `<button style="margin-top:10px;color:var(--red)" onclick="if(confirm('刪除這條主線？')){S.mainQuests=S.mainQuests.filter(x=>x.id!=='${mq.id}');save();closeDlg();render()}">刪除主線</button>`);break}
  case "chapterAdd":{const mq=S.mainQuests.find(x=>x.id===a);
@@ -1244,18 +1244,18 @@ function npcQuestMet(q){const t=today();
 function commForm(c){const isNew=!c;c=c||newComm({});
  formDlg(isNew?"新增委託":"編輯委託",[
  {k:"title",label:"標題",val:c.title},
- {k:"type",label:"種類",type:"select",options:["懸賞","每日","週期","計次"],val:c.type},
+ {k:"type",label:"委託類型",type:"select",options:["懸賞","每日","週期","計次"],val:c.type},
  {k:"diff",label:"難度",type:"select",options:["D","C","B","A","S"],val:c.diff},
- {k:"due",label:"到期日（可空）",type:"date",val:c.due},
+ {k:"due",label:"截止日期（選填）",type:"date",val:c.due},
  {k:"category",label:"分類",type:"select",options:S.categories.length?S.categories:["First"],val:c.category},
  {k:"attr",label:"屬性",type:"select",options:["",...ATTRS],val:c.attr},
  {k:"tags",label:"標籤（逗號分隔）",val:(c.tags||[]).join(",")},
- {k:"days",label:"週期星期（0=日…6=六，逗號分隔）",val:(c.days||[]).join(",")},
+ {k:"days",label:"執行星期（以逗號分隔）",val:(c.days||[]).join(",")},
  {k:"urgent",label:"緊急",type:"check",val:c.urgent},
  {k:"important",label:"重要",type:"check",val:c.important},
- {k:"subs",label:"子任務（一行一個）",type:"area",val:(c.subtasks||[]).map(s=>s.text).join("\n")},
+ {k:"subs",label:"子任務（每行一項）",type:"area",val:(c.subtasks||[]).map(s=>s.text).join("\n")},
  {k:"note",label:"備註",type:"area",val:c.note}],
- v=>{if(!v.title.trim()){toast("標題不能空");return}
+ v=>{if(!v.title.trim()){toast("請輸入委託名稱。");return}
    Object.assign(c,{title:v.title.trim(),type:v.type,diff:v.diff,due:v.due,category:v.category,attr:v.attr,
     tags:v.tags.split(/[,，]/).map(s=>s.trim()).filter(Boolean),
     days:v.days.split(/[,，]/).map(s=>+s.trim()).filter(n=>n>=0&&n<=6),
@@ -1267,7 +1267,7 @@ function commForm(c){const isNew=!c;c=c||newComm({});
   <button class="sm" onclick="act('commTpl','${c.id}')">存成模板</button>
   ${c.type==="週期"?`<button class="sm" onclick="closeDlg();skipComm(S.commissions.find(x=>x.id==='${c.id}'))">跳過一次</button>`:""}
   <button class="sm" onclick="S.commissions.find(x=>x.id==='${c.id}').status='${c.status==="paused"?"active":"paused"}';save();closeDlg();render()">${c.status==="paused"?"恢復":"暫停"}</button>
-  <button class="sm" onclick="if(confirm('取消這張委託？')){S.commissions=S.commissions.filter(x=>x.id!=='${c.id}');save();closeDlg();render()}">取消委託</button></div>
+  <button class="sm" onclick="if(confirm('確定要刪除這張委託嗎？')){S.commissions=S.commissions.filter(x=>x.id!=='${c.id}');save();closeDlg();render()}">刪除委託</button></div>
   <div class="muted">委託人：${esc(c.commissioner||"鎮民")}</div>`)}
 function eventForm(e){const isNew=!e;e=e||{id:uid(),title:"",date:today(),time:"",place:""};
  formDlg(isNew?"新增日程事件":"編輯事件",[
@@ -1278,11 +1278,11 @@ function eventForm(e){const isNew=!e;e=e||{id:uid(),title:"",date:today(),time:"
 function habitForm(h){const isNew=!h;h=h||{id:uid(),name:"",days:[0,1,2,3,4,5,6],target:"",unit:"",attr:"",cleaning:false};
  formDlg(isNew?"新增習慣":"編輯習慣",[
  {k:"name",label:"名稱",val:h.name},
- {k:"days",label:"排程星期（0=日…6=六）",val:h.days.join(",")},
- {k:"target",label:"目標次數（可空）",type:"number",val:h.target},
+ {k:"days",label:"執行星期",val:h.days.join(",")},
+ {k:"target",label:"目標次數（選填）",type:"number",val:h.target},
  {k:"unit",label:"單位",val:h.unit},
  {k:"attr",label:"屬性",type:"select",options:["",...ATTRS],val:h.attr},
- {k:"cleaning",label:"清潔習慣（連動清潔狀態）",type:"check",val:h.cleaning}],
+ {k:"cleaning",label:"連動清潔度",type:"check",val:h.cleaning}],
  v=>{if(!v.name.trim())return;
    Object.assign(h,{name:v.name.trim(),days:v.days.split(/[,，]/).map(s=>+s.trim()).filter(n=>n>=0&&n<=6),
     target:v.target,unit:v.unit,attr:v.attr,cleaning:v.cleaning});
@@ -1292,7 +1292,7 @@ function sleepForm(){const r=dayRec();
  formDlg("記錄睡眠",[
  {k:"start",label:"入睡時間",type:"datetime-local",val:r.sleep?r.sleep.start:""},
  {k:"end",label:"起床時間",type:"datetime-local",val:r.sleep?r.sleep.end:""}],
- v=>{if(!v.start||!v.end){toast("填入睡與起床時間");return}
+ v=>{if(!v.start||!v.end){toast("請填寫入睡與起床時間。");return}
    const hours=Math.max(0,(new Date(v.end)-new Date(v.start))/36e5);
    const durOk=hours>=S.settings.sleepHours, durNear=hours>=S.settings.sleepHours-1;
    const startT=v.start.slice(11,16),endT=v.end.slice(11,16);
@@ -1317,7 +1317,7 @@ function appearanceForm(){formDlg("外觀設定",[
 function notifDlg(){const n=notifications();const quiet=inQuiet();
  openDlg(`<h2>通知</h2>
  <div class="small" style="margin-bottom:6px">${quiet?`現在是安靜時段（${S.settings.quietStart}–${S.settings.quietEnd}），鈴鐺不顯示數字，但清單照常可看。`:"現在不在安靜時段，提醒正常顯示。"}</div>
- ${n.length?n.map(x=>`<div class="notif"><span class="pill">${x.kind}</span>${esc(x.text)}</div>`).join(""):'<div class="muted">目前沒有提醒。</div>'}
+ ${n.length?n.map(x=>`<div class="notif"><span class="pill">${x.kind}</span>${esc(x.text)}</div>`).join(""):'<div class="muted">目前沒有新提醒。</div>'}
  <div class="row" style="margin-top:12px"><button onclick="closeDlg();act('settings')">通知設定</button>
  <button class="pri grow" onclick="closeDlg()">關閉</button></div>`)}
 function settingsDlg(){const s=S.settings;
@@ -1448,10 +1448,10 @@ function endFocus(){const fs=S.focusSession;if(!fs)return;
  if(S.records.length>200)S.records.length=200;
  if(attempts){gain(0,attempts*5,"專注採集","專注");dayRec().gained=1}
  save();render();
- toast(mins+" 分鐘專注，採集 "+attempts+" 次"+(results.length?"："+results.join("、"):"（零頭累積中）"))}
+ toast(mins+" 分鐘專注，採集 "+attempts+" 次"+(results.length?"："+results.join("、"):"（分鐘已累積）"))}
 function hunt(kind){let sets=0;MOVES.forEach((m,i)=>{sets+=+document.getElementById("mv"+i).value||0});
  const mins=+document.getElementById("huntMin").value||0;
- if(sets<=0&&mins<=0){toast("填組數或分鐘");return}
+ if(sets<=0&&mins<=0){toast("請輸入組數或運動分鐘數。");return}
  const r=dayRec();r.exercise=(r.exercise||0)+1;
  // 自動完成運動習慣
  S.habits.filter(h=>/運動|健身|訓練/.test(h.name)).forEach(h=>{
@@ -1494,7 +1494,7 @@ function charHTML(){const lp=levelProg(S.exp);
  const sub=view.sub||"overview";
  const nav=`<div class="tabs">${[["overview","角色總覽"],["main","主線"],["pets","寵物"],["stats","統計"],["ach","成就"],["bag","背包"]].map(([k,n])=>`<button class="${sub===k?"on":""}" onclick="view.sub='${k}';render()">${n}</button>`).join("")}</div>`;
  if(sub==="main")return topbar("主線任務")+nav+mainHTML();
- if(sub==="pets")return topbar("我的寵物")+nav+petsHTML();
+ if(sub==="pets")return topbar("寵物")+nav+petsHTML();
  if(sub==="stats")return topbar("角色統計")+nav+statsHTML();
  if(sub==="ach")return topbar("成就圖鑑")+nav+achHTML();
  if(sub==="bag")return topbar("冒險背包")+nav+bagHTML();
@@ -1571,16 +1571,16 @@ function todayHTML(){
  const hlog=S.habitLog||{};const hdone=scheduled.filter(h=>(hlog[h.id]||{})[t]==='done').length;
  const total=pri.length+rest.length+done.length,complete=done.length;
  const next=events[0];
- return topbar('今天')+`<div class="page-intro"><div><div class="eyebrow">YOUR DAILY QUEST</div><h1>今天，慢慢來就好。</h1></div><div class="date">${fmtD(t)}</div></div>
+ return topbar('今天')+`<div class="page-intro"><div><div class="eyebrow">YOUR DAILY QUEST</div><h1>今日冒險</h1></div><div class="date">${fmtD(t)}</div></div>
  <section class="dashboard-hero"><div class="dashboard-avatar">${charSVG(88)}</div><div><div class="dashboard-greeting">冒險者，歡迎回來</div><div class="dashboard-name">${esc(S.profile.name)}</div><div class="dashboard-level">Lv.${lp.lv} · ${lp.cur} / ${lp.need} EXP</div><div class="dashboard-xp"><div class="bar"><i style="width:${Math.min(100,Math.round(lp.cur/lp.need*100))}%"></i></div></div></div><div class="dashboard-currency"><span class="coin">● ${S.coins}</span><div class="muted">金幣</div></div></section>
  <div class="dashboard-grid"><div class="dashboard-main">
- <div class="card"><div class="section-head"><h2>今日進度</h2><span class="muted">完成不必追求滿分</span></div><div class="progress-line"><b>${complete}/${total}</b><div class="bar"><i style="width:${total?complete/total*100:0}%;background:var(--green)"></i></div><b>${total?Math.round(complete/total*100):0}%</b></div><div class="metric-grid" style="margin-top:11px"><div class="metric"><div class="metric-top">🍽 飽食</div><strong>${S.satiety}<small class="muted"> / 10</small></strong></div><div class="metric"><div class="metric-top">⚡ 精力</div><strong>${energyOf()}<small class="muted"> / 5</small></strong></div><div class="metric"><div class="metric-top">✦ 清潔</div><strong>${S.cleanliness}<small class="muted"> / 5</small></strong></div></div></div>
- <div class="card task-card"><div class="section-head"><h2>今日優先任務</h2><button class="sm pri" onclick="act('commNew')">＋ 新增</button></div>${pri.length?pri.map(taskRow).join(''):'<div class="task-empty"><b>目前沒有優先任務</b>可以先休息，或新增一件想完成的小事。</div>'}${done.length?`<details><summary>已完成 ${done.length} 項</summary>${done.map(taskRow).join('')}</details>`:''}</div>
- <div class="card task-card"><div class="section-head"><h2>其他待辦</h2><button class="sm ghost" onclick="go('board')">全部任務 ›</button></div>${rest.length?rest.slice(0,5).map(taskRow).join(''):'<div class="task-empty">沒有其他待辦。</div>'}${rest.length>5?`<button class="sm ghost" onclick="go('board')">還有 ${rest.length-5} 項，查看全部</button>`:''}</div>
+ <div class="card"><div class="section-head"><h2>今日進度</h2><span class="muted">今日任務進度</span></div><div class="progress-line"><b>${complete}/${total}</b><div class="bar"><i style="width:${total?complete/total*100:0}%;background:var(--green)"></i></div><b>${total?Math.round(complete/total*100):0}%</b></div><div class="metric-grid" style="margin-top:11px"><div class="metric"><div class="metric-top">🍽 飽食</div><strong>${S.satiety}<small class="muted"> / 10</small></strong></div><div class="metric"><div class="metric-top">⚡ 精力</div><strong>${energyOf()}<small class="muted"> / 5</small></strong></div><div class="metric"><div class="metric-top">✦ 清潔</div><strong>${S.cleanliness}<small class="muted"> / 5</small></strong></div></div></div>
+ <div class="card task-card"><div class="section-head"><h2>今日優先任務</h2><button class="sm pri" onclick="act('commNew')">＋ 新增</button></div>${pri.length?pri.map(taskRow).join(''):'<div class="task-empty"><b>目前沒有優先任務</b>目前沒有優先任務。</div>'}${done.length?`<details><summary>已完成 ${done.length} 項</summary>${done.map(taskRow).join('')}</details>`:''}</div>
+ <div class="card task-card"><div class="section-head"><h2>其他任務</h2><button class="sm ghost" onclick="go('board')">全部任務 ›</button></div>${rest.length?rest.slice(0,5).map(taskRow).join(''):'<div class="task-empty">目前沒有其他任務。</div>'}${rest.length>5?`<button class="sm ghost" onclick="go('board')">還有 ${rest.length-5} 項，查看全部</button>`:''}</div>
  </div><aside class="dashboard-side">
- <div class="card"><div class="section-head"><h2>快速入口</h2></div><div class="quick-grid"><button class="quick-action" onclick="act('commNew')"><span class="qic">＋</span>新增任務</button><button class="quick-action" onclick="act('eventNew')"><span class="qic">▦</span>新增日程</button><button class="quick-action" onclick="act('habitNew')"><span class="qic">✦</span>新增習慣</button><button class="quick-action" onclick="go('town','focus')"><span class="qic">⏳</span>開始專注</button></div></div>
+ <div class="card"><div class="section-head"><h2>快速入口</h2></div><div class="quick-grid"><button class="quick-action" onclick="act('commNew')"><span class="qic">＋</span>新增任務</button><button class="quick-action" onclick="act('eventNew')"><span class="qic">▦</span>新增日程</button><button class="quick-action" onclick="act('habitNew')"><span class="qic">✦</span>新增習慣</button><button class="quick-action" onclick="go('town','focus')"><span class="qic">⏳</span>開始計時</button></div></div>
  <div class="card"><div class="section-head"><h2>今天的習慣</h2><button class="sm ghost" onclick="go('habits')">查看 ›</button></div><div class="progress-line"><b>${hdone}/${scheduled.length}</b><div class="bar"><i style="width:${scheduled.length?hdone/scheduled.length*100:0}%;background:var(--green)"></i></div></div>${scheduled.length?scheduled.slice(0,5).map(h=>`<div class="habit-today-item" style="margin-top:7px"><button class="chk ${(hlog[h.id]||{})[t]==='done'?'done':''}" onclick="act('habitCell','${h.id}','${t}')">${(hlog[h.id]||{})[t]==='done'?'✓':''}</button><span class="grow">${esc(h.name)}</span></div>`).join(''):'<div class="task-empty">今天沒有排定的習慣。</div>'}</div>
- <div class="card"><div class="section-head"><h2>接下來的日程</h2><button class="sm ghost" onclick="go('cal')">日曆 ›</button></div>${events.length?events.slice(0,4).map(e=>`<div class="event-line"><span class="event-time">${e.time||'全天'}</span><span class="event-dot"></span><span class="grow">${esc(e.title)}${e.place?`<div class="muted">${esc(e.place)}</div>`:''}</span><button class="sm ghost" onclick="act('eventEdit','${e.id}')">⋯</button></div>`).join(''):'<div class="task-empty">今天還沒有安排。<button class="sm" onclick="act(\'eventNew\')">新增日程</button></div>'}</div>
+ <div class="card"><div class="section-head"><h2>今日行程</h2><button class="sm ghost" onclick="go('cal')">日曆 ›</button></div>${events.length?events.slice(0,4).map(e=>`<div class="event-line"><span class="event-time">${e.time||'全天'}</span><span class="event-dot"></span><span class="grow">${esc(e.title)}${e.place?`<div class="muted">${esc(e.place)}</div>`:''}</span><button class="sm ghost" onclick="act('eventEdit','${e.id}')">⋯</button></div>`).join(''):'<div class="task-empty">今天沒有其他行程。<button class="sm" onclick="act(\'eventNew\')">新增日程</button></div>'}</div>
  <div class="card"><div class="section-head"><h2>生活紀錄</h2><button class="sm ghost" onclick="go('habits')">紀錄 ›</button></div><div class="kv"><span>💧 喝水 ${dayRec().water} / ${S.settings.waterGoal} ml</span><span><button class="sm" onclick="act('water',100)">+100</button> <button class="sm" onclick="act('water',250)">+250</button></span></div><div class="kv"><span>🌙 睡眠 ${dayRec().sleep?dayRec().sleep.hours+' 小時':'未記錄'}</span><button class="sm" onclick="act('sleep')">記錄</button></div><div class="kv"><span>🎲 冒險骰子 ${S.dice} 次</span><button class="sm" onclick="go('town','adv')">冒險</button></div></div>
  </aside></div>`;
 }
@@ -1649,7 +1649,7 @@ const MANUAL_SECTIONS=[
  {id:"story",name:"主線與章節",icon:"📜",title:"寫下你自己的主線劇情",body:`<p><b>主線</b>是你這一階段想走向的長期方向。它不一定是單一成果，也可以是一段旅程、一種想培養的生活，或你想完成的作品。</p><p><b>章節</b>是主線目前的階段。你可以依月份、學期、專案階段或自己的方式命名，再把正在做的事情放進這個章節。</p><div class="manual-example"><span>主線範例</span><b>完成自己的第一部動畫作品</b><span>章節範例</span><b>完成主要畫面與背景</b><span>委託範例</span><b>今天整理 3 張分鏡</b></div><ul><li>主線可以新增多條，不必一次寫完。</li><li>章節可以隨進度調整，不是不可更改的期限。</li><li>委託可以連結主線，也可以只是日常小事。</li><li>方向改變時，修改或重新整理主線是正常的。</li></ul>`,links:[["前往主線與任務","board"]]},
  {id:"quests",name:"委託與獎勵",icon:"⚔",title:"把事情拆成能開始的小任務",body:`<p>委託是 DAY 裡最主要的行動單位。新增時先填標題即可，難度、期限、分類、屬性與子任務都可以視需要補上。</p><ul><li><b>懸賞</b>：一般的一次性任務。</li><li><b>每日／週期</b>：適合重複進行的事情。</li><li><b>計次</b>：需要累積次數的活動。</li><li><b>子任務</b>：把比較大的事情拆成幾個小步驟。</li></ul><p>完成委託會依難度取得金幣與經驗。真實獎勵則可以在小鎮商店街設定與兌換，價格由你決定。</p><p class="manual-note">如果任務不再適合現在的情況，可以編輯、暫停、延期或取消，不需要把它當成失敗。</p>`,links:[["前往任務","board"],["前往小鎮","town"]]},
  {id:"habits",name:"習慣與日程",icon:"▦",title:"追蹤規律，也保留彈性",body:`<p><b>習慣</b>適合記錄想重複做的事情，可以設定星期與目標；每天的紀錄會累積成歷史。</p><p><b>日程</b>用來放有特定日期或時間的事件，例如約定、課程、截止日。它和委託不同：日程主要是提醒你某件事何時發生。</p><ul><li>習慣沒完成時，可以留白或使用跳過，不必補做所有過去紀錄。</li><li>日程可切換月、週、日或清單檢視。</li><li>首頁會整理今天值得留意的委託與生活資訊。</li></ul>`,links:[["前往習慣","habits"],["前往日程","cal"]]},
- {id:"character",name:"角色與成長",icon:"♙",title:"角色會隨你的行動成長",body:`<p>角色頁集中顯示等級、經驗、金幣、屬性與裝備等資訊。完成委託和習慣等行動，可以累積成長資源。</p><ul><li><b>經驗與等級</b>：累積經驗提升等級。</li><li><b>屬性</b>：不同生活行動會對應不同能力方向。</li><li><b>金幣</b>：可用於小鎮中的部分服務與物品。</li><li><b>裝備</b>：提供額外效果；裝備狀態與修理可在鐵匠鋪查看。</li><li><b>寵物</b>：可以領養與安排工作，相關狀態在角色／小鎮頁查看。</li></ul><p class="manual-note">角色成長是回饋，不是衡量你今天有沒有價值的分數。</p>`,links:[["查看角色","char"],["前往冒險設施","town"]]},
+ {id:"character",name:"角色與成長",icon:"♙",title:"角色資訊",body:`<p>角色頁集中顯示等級、經驗、金幣、屬性與裝備等資訊。完成委託和習慣等行動，可以累積成長資源。</p><ul><li><b>經驗與等級</b>：累積經驗提升等級。</li><li><b>屬性</b>：不同生活行動會對應不同能力方向。</li><li><b>金幣</b>：可用於小鎮中的部分服務與物品。</li><li><b>裝備</b>：提供額外效果；裝備狀態與修理可在鐵匠鋪查看。</li><li><b>寵物</b>：可以領養與安排工作，相關狀態在角色／小鎮頁查看。</li></ul><p class="manual-note">角色成長是回饋，不是衡量你今天有沒有價值的分數。</p>`,links:[["查看角色","char"],["前往冒險設施","town"]]},
  {id:"town",name:"小鎮設施",icon:"⌂",title:"需要時再來小鎮逛逛",body:`<ul><li><b>公會</b>：查看 NPC 委託與相關資訊。</li><li><b>商店街</b>：購買補給，也可管理真實獎勵。</li><li><b>食堂</b>：料理與補充飽食。</li><li><b>旅館</b>：休息、住宿與長假。</li><li><b>鐵匠鋪</b>：查看裝備、修理與升級採集工具。</li><li><b>抽獎屋</b>：使用遊戲資源取得外觀、家具或道具。</li><li><b>冒險地圖</b>：探索並收集材料。</li><li><b>專注採集／運動打怪</b>：將專注或活動紀錄轉成遊戲收穫。</li></ul><p class="manual-note">設施是額外玩法，不是每日待辦。不了解用途時可以先不操作。</p>`,links:[["打開小鎮","town"]]},
  {id:"rest",name:"休息與長假",icon:"☾",title:"休息也是正常的遊戲方式",body:`<p>DAY 不需要連續登入，也不要求每天清空所有委託。你可以依照真實生活的狀況調整玩法。</p><ul><li>不想做的委託可以暫停、延期或取消。</li><li>習慣可以跳過，不必為了補紀錄而一次做很多事。</li><li>需要暫時離開時，可以到旅館查看長假功能。</li><li>回來後先挑一件目前重要的事，不必一次清完所有逾期項目。</li></ul><p class="manual-note">遊戲是配合生活的工具；生活忙碌時，讓它安靜待著也沒關係。</p>`,links:[["前往旅館","town"]]},
  {id:"data",name:"資料與常見問題",icon:"⚙",title:"保護你的冒險紀錄",body:`<p>DAY 目前將資料儲存在這個瀏覽器的本機儲存空間。清除網站資料、換瀏覽器或換裝置時，紀錄可能無法自動跟著移動。</p><ul><li>定期到設定中心匯出備份，並把檔案存到安全的位置。</li><li>換裝置時，在新裝置匯入先前的備份。</li><li>匯入前確認選擇的是正確備份檔。</li><li>清除全部資料前務必先匯出；清除後無法復原。</li></ul><h3>常見問題</h3><p><b>我可以之後再寫主線嗎？</b><br>可以。主線與章節都能慢慢補充和修改。</p><p><b>今天沒完成委託會怎樣？</b><br>不會抹去已經取得的獎勵。你可以調整委託或先放著。</p><p><b>一定要玩小鎮和冒險嗎？</b><br>不用。只使用任務、習慣和日程也可以。</p><p><b>資料會自動同步嗎？</b><br>目前不會，請使用匯出／匯入備份。</p>`,links:[["打開設定中心","settings"]]}
@@ -1735,10 +1735,10 @@ function seedStarter(){if(S.starterSeeded)return;S.starterSeeded=true;
   [["整理桌面 10 分鐘","C","生活","第一張委託：做完勾選完成，領金幣和經驗。"],
    ["記錄昨晚睡眠","D","生活","在習慣頁下方的生活紀錄裡記錄，睡眠影響精力。"],
    ["喝水達到今日目標","C","生活","在習慣頁的生活紀錄裡加水量，達到目標有獎勵。"],
-   ["專注 25 分鐘，採集一次","B","專注","到冒險頁的專注採集，選一種材料開始專注。"],
+   ["專注 25 分鐘，採集一次","B","專注","到冒險頁的專注採集，選一種材料開始計時。"],
    ["小運動 10 分鐘，討伐小怪","B","體魄","到冒險頁的運動打怪，運動就是攻擊。"],
    ["走 500 步，擲一次骰子冒險","C","體魄","輸入步數換骰子，到冒險地圖擲骰前進。"],
-   ["去食堂吃一餐","D","生活","到冒險頁的食堂買餐點，補飽食度。"]]
+   ["去食堂吃一餐","D","生活","到冒險頁的食堂購買餐點，補飽食度。"]]
   .forEach(([title,diff,attr,note])=>S.commissions.push(newComm({title,diff,attr,note,tags:["初始委託"]})));
  }
  save()}
@@ -1846,7 +1846,7 @@ function advHTML(){
  for(let y=0;y<11;y++)for(let x=0;x<11;x++){const i=cell[x+","+y];if(i===undefined){grid+=x===5&&y===5?`<div class="adv-board-center"><b>${esc(map[0])}</b><span>第 ${state.laps+1} 圈</span><small>走過 ${pos} / 40 格</small></div>`:"<div></div>";continue}grid+=`<div class="adv-tile ${i===pos?"here":""} ${i<pos?"passed":""}"><span>${i===pos?"☺":icons[tiles[i]]}</span><small>${tiles[i]}</small></div>`}
  const mapCards=MAPS.map((m,i)=>{const ok=unlocked[i],st=S.maps[i],needLv=m[1],attr=m[2],attrNeed=m[3];const req=i===0?"起始地圖":`Lv.${needLv} 或 ${attr==="任一"?"任一屬性":attr} Lv.${attrNeed}`;return `<button class="adv-map-card ${i===S.curMap?"selected":""} ${ok?"":"locked"}" ${ok?`onclick="S.curMap=${i};save();render()"`:"disabled"}><span class="adv-map-no">${String(i+1).padStart(2,"0")}</span><span class="adv-map-info"><b>${esc(m[0])}</b><small>${ok?`位置 ${st.pos} 格 · 完成 ${st.laps} 圈`:"解鎖條件："+req}</small><small class="adv-drop">${ok?"可探索掉落："+mapDrops(m).slice(0,3).join("、"):req}</small></span><span class="adv-map-state">${i===S.curMap?"目前":ok?"前往":"🔒"}</span></button>`}).join("");
  return facHead("冒險地圖")+`<section class="adv-hero"><div class="eyebrow">EXPLORATION · AREA ${String(S.curMap+1).padStart(2,"0")}</div><div class="adv-hero-title"><div><h2>${esc(map[0])}</h2><p>在旅途中收集資源，逐步開放新的區域。</p></div><div class="adv-hero-icon">🧭</div></div><div class="adv-stats"><div><small>目前位置</small><b>${pos}<small> / 40 格</small></b></div><div><small>完成圈數</small><b>${state.laps}</b></div><div><small>可用骰子</small><b>${S.dice}</b></div></div></section>
- <section class="card adv-map-panel"><div class="section-head"><div><h2>探索路線</h2><p class="muted">棋盤每圈 40 格，走過的格子會淡化標示。</p></div><span class="adv-current-tag">第 ${state.laps+1} 圈</span></div><div class="adv-board">${grid}</div><div class="adv-board-legend"><span>☺ 目前位置</span><span>淡色：已走過</span><span>每圈完成獎勵：15 金幣＋1 食材</span></div><div class="adv-roll-row"><div><b>🎲 ${S.dice} 次可用</b><small>每 ${stepNeed()} 步可獲得一次擲骰機會</small></div><button class="pri" onclick="act('roll')" ${S.dice?"":"disabled"}>擲骰前進</button></div><div class="adv-step-row"><input type="number" id="stepsIn" placeholder="輸入今天步數" min="0"><button class="gold" onclick="act('addSteps')">加入步數</button></div></section>
+ <section class="card adv-map-panel"><div class="section-head"><div><h2>探索路線</h2><p class="muted">棋盤每圈 40 格，走過的格子會淡化標示。</p></div><span class="adv-current-tag">第 ${state.laps+1} 圈</span></div><div class="adv-board">${grid}</div><div class="adv-board-legend"><span>☺ 目前位置</span><span>淡色：已走過</span><span>每圈完成獎勵：15 金幣＋1 食材</span></div><div class="adv-roll-row"><div><b>🎲 ${S.dice} 次可用</b><small>每 ${stepNeed()} 步可獲得一次擲骰機會</small></div><button class="pri" onclick="act('roll')" ${S.dice?"":"disabled"}>擲骰前進</button></div><div class="adv-step-row"><input type="number" id="stepsIn" placeholder="輸入今日步數" min="0"><button class="gold" onclick="act('addSteps')">更新步數</button></div></section>
  <section class="card"><div class="section-head"><div><h2>本區域資源</h2><p class="muted">在這張地圖冒險時可能遇到的素材。</p></div></div><div class="adv-drop-list">${drops.map((d,i)=>`<span><i>${["✦","◆","◇","❖"][i%4]}</i>${esc(d)}</span>`).join("")}</div></section>
  <section class="card"><div class="section-head"><div><h2>探索區域</h2><p class="muted">已開放 ${openCount} / ${MAPS.length} 個區域</p></div></div><div class="adv-map-list">${mapCards}</div></section>
  <section class="card"><div class="section-head"><h2>最近冒險紀錄</h2><span class="muted">最近 12 筆</span></div>${S.advLog.slice(0,12).map(l=>`<div class="adv-log-row"><span>✧</span><small>${esc(l)}</small></div>`).join("")||'<div class="inv-empty"><span>📜</span><b>還沒有冒險紀錄</b><p>擲出第一顆骰子，開始你的探索旅程。</p></div>'}</section>`;
@@ -1915,7 +1915,7 @@ function petsHTML(){
   <div class="pet-metric"><span>工作中</span><b>${working.length}</b></div>
   <div class="pet-metric"><span>休息／外出</span><b>${resting+away.length}</b></div>
  </section>
- <section class="card"><div class="section-head"><div><h2>工作配置</h2><div class="muted" style="font-size:11px;margin-top:3px">工作中 ${working.length} 隻 · 食物成本約 ${cost} 金幣／天</div></div><span class="muted" style="font-size:11px">一鍵套用</span></div>
+ <section class="card"><div class="section-head"><div><h2>工作安排</h2><div class="muted" style="font-size:11px;margin-top:3px">工作中 ${working.length} 隻 · 食物成本約 ${cost} 金幣／天</div></div><span class="muted" style="font-size:11px">一鍵套用</span></div>
   <div class="pet-preset-grid">${presets.map(n=>`<button class="sm" onclick="act('petPreset','${n}')">${n}</button>`).join("")}</div>
   <div class="muted" style="font-size:11px;margin-top:9px">自訂配置</div><div class="pet-preset-grid"><button class="sm" onclick="act('petPresetSave')">＋ 儲存目前配置</button>${Object.keys(S.petPresets||{}).map(n=>`<button class="sm" onclick="act('petPresetCustom','${esc(n)}')">${esc(n)}</button>`).join("")}</div>
  </section>
