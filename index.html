@@ -1515,8 +1515,21 @@ function townHTML(){const sub=view.sub;if(sub)return facilityHTML(sub);const map
 const _act=act;act=function(name,a,b){if(name==="commTpl"){const c=S.commissions.find(x=>x.id===a);
  if(c){S.templates.push({title:c.title,type:c.type,diff:c.diff,category:c.category,attr:c.attr,tags:c.tags,days:c.days});
  save();closeDlg();toast("已存成模板")}return}_act(name,a,b)};
+/* ============ 初始委託（只送一次） ============ */
+function seedStarter(){if(S.starterSeeded)return;S.starterSeeded=true;
+ if(S.commissions.length===0){
+  [["整理桌面 10 分鐘","C","生活","第一張委託：做完勾選完成，領金幣和經驗。"],
+   ["記錄昨晚睡眠","D","生活","在習慣頁下方的生活紀錄裡記錄，睡眠影響精力。"],
+   ["喝水達到今日目標","C","生活","在習慣頁的生活紀錄裡加水量，達到目標有獎勵。"],
+   ["專注 25 分鐘，採集一次","B","專注","到冒險頁的專注採集，選一種材料開始專注。"],
+   ["小運動 10 分鐘，討伐小怪","B","體魄","到冒險頁的運動打怪，運動就是攻擊。"],
+   ["走 500 步，擲一次骰子冒險","C","體魄","輸入步數換骰子，到冒險地圖擲骰前進。"],
+   ["去食堂吃一餐","D","生活","到冒險頁的食堂買餐點，補飽食度。"]]
+  .forEach(([title,diff,attr,note])=>S.commissions.push(newComm({title,diff,attr,note,tags:["初始委託"]})));
+ }
+ save()}
 /* ============ 啟動 ============ */
-runSettlement();ensureNpc();render();
+seedStarter();runSettlement();ensureNpc();render();
 setInterval(()=>{const before=S.lastSettled;runSettlement();
  if(before!==S.lastSettled)render()},60000);
 </script>
