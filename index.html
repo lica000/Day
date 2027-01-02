@@ -2284,8 +2284,7 @@ todayHTML=function(){const t=today();const lp=levelProg(S.exp);const{pri,rest,do
  <span><button class="sm" onclick="act('water',250)">喝水 +250</button> <button class="sm" onclick="act('sleep')">記睡眠</button></span></div></div>`};
 const _boardHTML=boardHTML;
 boardHTML=function(){ensureNpc();
- const npc=`<div class="card"><h2>今日委託（NPC）</h2>${S.npc.list.map(q=>`<div class="kv"><span>${esc(q.title)} <span class="muted">— ${esc((NPCS.find(n=>n.id===q.npc)||{}).name||"")}</span></span>
- ${q.done?'<span class="muted">已完成</span>':`<button class="sm pri" onclick="act('npcClaim','${q.id}')">完成後領取 ${q.coins} 金幣</button>`}</div>`).join("")}</div>`;
+ const npc=`<section class="card npc-quest-panel"><div class="section-head"><div><h2>今日委託</h2><p class="muted">完成條件後即可向居民領取報酬。</p></div><span class="npc-panel-mark">GUILD</span></div><div class="npc-quest-list">${S.npc.list.map(npcQuestRow).join("")}</div></section>`
  let h=_boardHTML();
  h=h.replace(/<div class="filter-label">依類型／分類篩選<\/div>/,'<details><summary class="muted">篩選與顯示方式</summary><div class="filter-label">依類型／分類篩選</div>');
  h=h.replace(/(<button onclick="act\('categories'\)">分類<\/button><\/div>)/,'$1</details>');
@@ -2529,6 +2528,101 @@ body.dark .character-banner .character-layout>div:last-child .row>span{color:#ea
 body.dark .character-banner .character-layout>div:last-child .row>button{color:#e3e8e8!important;background:#343b3d!important;border-color:#596164!important}
 body.dark .character-room-scene{background:linear-gradient(180deg,#34342d,#2b3030)!important;border-color:#62563e!important}
 body.dark .character-room-furniture{color:#d0c5ae!important}
+</style>
+
+
+<script id="day-4-4-ux-logic">
+function npcQuestProgress(q){
+ const r=dayRec(),goal=Math.max(1,Number(q.target)||1);
+ switch(q.kind){
+  case "ing": return {value:Math.min(S.inv.ing||0,goal),goal,label:"食材"};
+  case "hunt": return {value:r.exercise>0?1:0,goal:1,label:"完成一次討伐"};
+  case "sleep": return {value:r.sleep&&r.sleep.scheduleOk?1:0,goal:1,label:"符合時段的睡眠紀錄"};
+  case "comm": return {value:Math.min(r.commDone||0,goal),goal,label:"完成委託"};
+  case "water": return {value:Math.min(r.water||0,Number(S.settings.waterGoal)||goal),goal:Number(S.settings.waterGoal)||goal,label:"喝水"};
+  case "overdue": return {value:S.commissions.some(c=>c.doneDates&&c.doneDates.includes(today())&&c.due&&c.due<today())?1:0,goal:1,label:"處理逾期委託"};
+  default:return {value:0,goal,label:"完成指定條件"};
+ }
+}
+function npcQuestRow(q){
+ const npc=NPCS.find(n=>n.id===q.npc),p=npcQuestProgress(q),ready=npcQuestMet(q),pct=Math.min(100,Math.round(p.value/p.goal*100));
+ const state=q.done?"claimed":ready?"ready":"progress";
+ const progressText=q.kind==="water"?`${p.label} · ${p.value} / ${p.goal} ml`:`${p.label} · ${p.value} / ${p.goal}`;
+ return `<article class="npc-quest ${state}">
+  <div class="npc-quest-top"><div class="npc-quest-copy"><b>${esc(q.title)}</b><small>${esc(npc&&npc.name||"鎮民")} 委託</small></div>
+   <span class="npc-state ${state}">${q.done?"已領取":ready?"可領取":"進行中"}</span></div>
+  <div class="npc-quest-progress"><div class="npc-progress-track"><i style="width:${q.done?100:pct}%"></i></div><span>${q.done?"報酬已入帳":progressText}</span></div>
+  <div class="npc-quest-foot"><span class="npc-quest-reward">🪙 ${q.coins} 金幣</span>
+   ${q.done?'<span class="npc-claimed-note">✓ 已領取報酬</span>':ready?`<button class="sm pri npc-claim" onclick="act('npcClaim','${q.id}')">領取獎勵</button>`:'<button class="sm npc-unready" disabled>條件尚未達成</button>'}
+  </div>
+ </article>`;
+}
+</script>
+
+
+<style id="day-4-4-ux-polish">
+.npc-quest-panel .section-head{align-items:flex-start;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.npc-quest-panel .section-head h2{margin-bottom:3px}
+.npc-panel-mark{font-size:9px;letter-spacing:.16em;font-weight:850;color:#9b8257;border:1px solid #e5d9c1;border-radius:4px;padding:4px 7px}
+.npc-quest-list{display:grid;gap:9px;padding-top:10px}
+.npc-quest{padding:11px 12px;border:1px solid #e7e1d4;border-left:3px solid #b9aa8b;border-radius:9px;background:#fffefa}
+.npc-quest.ready{border-left-color:#9a865e;background:#fbf7ed}
+.npc-quest.claimed{border-left-color:#879987;background:#f3f5f0}
+.npc-quest-top,.npc-quest-foot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.npc-quest-copy{min-width:0;display:grid;gap:2px}
+.npc-quest-copy b{font-size:13px;line-height:1.4}
+.npc-quest-copy small{font-size:10px;color:var(--muted)}
+.npc-state{flex:none;font-size:10px;font-weight:750;padding:3px 7px;border-radius:4px;background:#f0eee8;color:#746d5e}
+.npc-state.ready{background:#eee5d2;color:#755d32}
+.npc-state.claimed{background:#e4ebe2;color:#59705b}
+.npc-quest-progress{display:grid;gap:4px;margin:10px 0 8px}
+.npc-quest-progress>span{font-size:10px;color:#817968}
+.npc-progress-track{height:4px;border-radius:4px;background:#eae6dd;overflow:hidden}
+.npc-progress-track i{display:block;height:100%;background:#a7a08e;border-radius:4px}
+.npc-quest.ready .npc-progress-track i{background:#b39255}
+.npc-quest.claimed .npc-progress-track i{background:#879987}
+.npc-quest-foot{border-top:1px solid rgba(130,120,100,.13);padding-top:7px}
+.npc-quest-reward{font-size:11px;font-weight:750;color:#94733b}
+.npc-claimed-note{font-size:11px;color:#617761;font-weight:700}
+.npc-unready{background:#f0efeb!important;border:1px solid #e1ded5!important;color:#817e75!important;opacity:1!important;cursor:not-allowed!important}
+body.dark .npc-quest{background:#292f30;border-color:#464b47;border-left-color:#8a897b}
+body.dark .npc-quest.ready{background:#33332c;border-left-color:#c2a16a}
+body.dark .npc-quest.claimed{background:#29322d;border-left-color:#8fa58e}
+body.dark .npc-panel-mark{color:#d1bd91;border-color:#62563e}
+body.dark .npc-state{background:#3a3d39;color:#c4c0b4}
+body.dark .npc-state.ready{background:#4a412f;color:#e4c98f}
+body.dark .npc-state.claimed{background:#344137;color:#b9cbb8}
+body.dark .npc-quest-progress>span{color:#bcb5a6}
+body.dark .npc-progress-track{background:#464a45}
+body.dark .npc-quest-foot{border-color:#444941}
+body.dark .npc-quest-reward{color:#d1ad6c}
+body.dark .npc-claimed-note{color:#a9c0a8}
+body.dark .npc-unready{background:#363b3b!important;border-color:#4a5050!important;color:#a6aaa5!important}
+.task.is-done{background:linear-gradient(105deg,#f4f6f1,#f0f3ed);border-color:#dce4d9;border-left-color:#829783}
+.task.is-done .task-title{color:#657064!important;text-decoration:line-through;text-decoration-thickness:1px}
+.task.is-done .task-reward{opacity:.68}
+.task.is-done .task-meta:after{content:"今日已完成";display:inline-block;margin:2px 0 0 4px;padding:2px 6px;border-radius:4px;background:#e6ece3;color:#62765f;font-size:9px;font-weight:750}
+body.dark .task.is-done{background:#29312c;border-color:#414b42;border-left-color:#8fa58e}
+body.dark .task.is-done .task-title{color:#b9c3b7!important}
+body.dark .task.is-done .task-meta:after{background:#354338;color:#b9cbb8}
+button{transition:background-color .14s,border-color .14s,color .14s,box-shadow .14s}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid #8b9da5;outline-offset:2px}
+button:disabled{opacity:1!important;background:#f0efeb!important;border:1px solid #e2dfd7!important;color:#88857c!important;box-shadow:none!important;cursor:not-allowed!important}
+body.dark button:disabled{background:#343a3b!important;border-color:#4a5050!important;color:#929b9b!important}
+input,select,textarea{border-color:#dcd7cc}
+input:focus,select:focus,textarea:focus{border-color:#8b9da5;box-shadow:0 0 0 3px rgba(113,141,164,.12);outline:none}
+button.pri:hover:not(:disabled){filter:brightness(1.06)}
+button.gold:hover:not(:disabled){filter:brightness(.98)}
+.card h2{line-height:1.35}
+@media(max-width:520px){
+ .npc-quest{padding:10px}
+ .npc-quest-copy b{font-size:12px}
+ .npc-quest-foot{gap:6px}
+ .task{gap:8px}
+ .task-reward{font-size:10px;white-space:normal}
+ .task-reward .coin,.task-reward .xp{display:block}
+ .task-edit{min-width:34px;min-height:34px}
+}
 </style>
 
 </body>
