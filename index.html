@@ -2169,7 +2169,7 @@ view.huntSets=view.huntSets||{};
 huntHTML=function(){const elite=attrLv("體魄")>=5;const sets=Object.values(view.huntSets).reduce((a,b)=>a+b,0);
  const ratio=Math.min(1,sets/6),coins=Math.round(10*ratio);
  return facHead("運動打怪")+`<div class="card"><h2>今日訓練</h2>
- <div class="muted">做完一組就點右邊打勾。6 組打完小怪（10 金幣）${elite?"，12 組可打精英怪（25 金幣）":"，體魄 Lv.5 解鎖精英怪（12 組）"}，做多少給多少。</div>
+ <div class="muted">做完一組就點左邊打勾。6 組打完小怪（10 金幣）${elite?"，12 組可打精英怪（25 金幣）":"，體魄 Lv.5 解鎖精英怪（12 組）"}，做多少給多少。</div>
  ${MOVES.map(([n,d],i)=>{const c=view.huntSets[i]||0;return `<div class="hunt-move">
  <button class="hunt-check ${c?"done":""}" onclick="view.huntSets[${i}]=(view.huntSets[${i}]||0)+1;render()">${c?"✓":""}</button>
  <span class="grow"><b>${n}</b> <span class="muted">一組 ${REPS[n]||"10 下"}${c?" · 已做 "+c+" 組":""}</span><br><span class="muted">${d}</span></span>
