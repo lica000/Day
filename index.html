@@ -1014,7 +1014,7 @@ function charHTML(){const lp=levelProg(S.exp);
  ${statusCard()}
  <div class="card"><h2>屬性</h2><div class="row">
  <svg width="130" height="130" viewBox="0 0 100 100"><polygon points="${ATTRS.map((a,i)=>{const ang=-Math.PI/2+i*2*Math.PI/5;return (50+42*Math.cos(ang)).toFixed(1)+","+(50+42*Math.sin(ang)).toFixed(1)}).join(" ")}" fill="none" stroke="var(--line)"/>
- <polygon points="${radar}" fill="rgba(124,92,214,.35)" stroke="var(--pri)"/></svg>
+ <polygon points="${radar}" fill="rgba(113,141,164,.30)" stroke="var(--pri)"/></svg>
  <div class="grow">${ATTRS.map(a=>`<div class="kv"><span>${a}</span><b>Lv.${attrLv(a)}</b></div>`).join("")}</div></div>
  <div class="muted">門檻：體魄5 進階怪 · 專注5 採集加成 · 知識5 高級配方 · 創作5 裝飾合成 · 生活5 商店/旅館折扣</div></div>
  <section class="card char-equipment"><div class="section-head"><div><div class="char-eyebrow">CURRENT LOADOUT</div><h2>裝備配置</h2></div><button class="sm" onclick="go('town','smith')">鐵匠鋪 ↗</button></div>
@@ -1789,7 +1789,7 @@ function charHTML(){const lp=levelProg(S.exp);
   <div class="row" style="align-items:flex-start;gap:15px;flex-wrap:wrap">
    <svg width="126" height="126" viewBox="0 0 100 100" aria-label="角色屬性雷達圖">
     <polygon points="${ATTRS.map((a,i)=>{const ang=-Math.PI/2+i*2*Math.PI/5;return (50+42*Math.cos(ang)).toFixed(1)+","+(50+42*Math.sin(ang)).toFixed(1)}).join(" ")}" fill="none" stroke="var(--line)"/>
-    <polygon points="${ATTRS.map((a,i)=>{const ang=-Math.PI/2+i*2*Math.PI/5;const r=8+Math.min(34,attrLv(a)*4);return (50+r*Math.cos(ang)).toFixed(1)+","+(50+r*Math.sin(ang)).toFixed(1)}).join(" ")}" fill="rgba(124,92,214,.28)" stroke="var(--pri)" stroke-width="1.5"/>
+    <polygon points="${ATTRS.map((a,i)=>{const ang=-Math.PI/2+i*2*Math.PI/5;const r=8+Math.min(34,attrLv(a)*4);return (50+r*Math.cos(ang)).toFixed(1)+","+(50+r*Math.sin(ang)).toFixed(1)}).join(" ")}" fill="rgba(113,141,164,.28)" stroke="var(--pri)" stroke-width="1.5"/>
    </svg>
    <div class="grow attribute-list">
     ${ATTRS.map((a,i)=>`<div class="attribute-item"><div class="row"><b class="grow">${a}</b><b>Lv.${attrLv(a)}</b></div><div class="bar"><i style="width:${Math.round(levelProg(S.attrExp[a]||0).cur/levelProg(S.attrExp[a]||0).need*100)}%;background:${attrColors[i]}"></i></div></div>`).join("")}
