@@ -277,6 +277,60 @@ body.dark .dashboard-hero{background:linear-gradient(125deg,#342b4b,#29243a 58%,
 .dashboard-side{display:block}.habit-today{grid-template-columns:1fr}.town-actions{gap:8px}.town-action{padding:11px;min-height:72px}.cal div{min-height:42px;padding:4px 2px;font-size:11px}.tabs{margin:7px 0;max-width:100%}.task{gap:8px}.reward{font-size:11px}}
 @media(min-width:761px){#nav{width:min(calc(100% - 40px),680px)}.dashboard-main>.card,.dashboard-side>.card{margin-top:12px}}
 
+
+/* ============ DAY 2.2 interaction system ============ */
+dialog{
+ width:min(560px,calc(100vw - 28px));max-width:560px;max-height:min(88dvh,820px);
+ padding:0;overflow:hidden;display:none;
+}
+dialog[open]{display:flex;flex-direction:column}
+.dialog-scroll{padding:20px 22px;overflow:auto;overscroll-behavior:contain}
+.dialog-head{display:flex;align-items:center;gap:10px;margin-bottom:15px}
+.dialog-head h2{font-size:19px;margin:0;flex:1}
+.dialog-kicker{font-size:10px;letter-spacing:.12em;font-weight:850;color:var(--pri);margin-bottom:3px}
+.dialog-actions{display:flex;gap:8px;padding:12px 20px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--card)}
+.dialog-actions button{min-height:42px}
+.form-field{margin:0 0 13px}
+.form-field>label{font-size:12px;font-weight:750;color:var(--ink);margin:0 0 5px}
+.form-field input:not([type=checkbox]),.form-field select,.form-field textarea{width:100%;min-height:42px}
+.form-field textarea{min-height:90px;resize:vertical}
+.form-hint{font-size:11px;color:var(--muted);margin-top:4px}
+.settings-section{border:1px solid var(--line);border-radius:15px;padding:13px;margin:10px 0;background:var(--cream)}
+.settings-section h3{font-size:13px;color:var(--ink);margin:0 0 8px}
+.settings-section .settings-desc{font-size:11px;color:var(--muted);margin:-3px 0 8px}
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.settings-grid>div{min-width:0}
+.settings-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.settings-actions button{min-height:42px}
+.danger-zone{border-color:color-mix(in srgb,var(--red) 45%,var(--line));background:color-mix(in srgb,var(--red) 6%,var(--card))}
+.danger-zone button{color:var(--red);border-color:color-mix(in srgb,var(--red) 35%,var(--line))}
+.facility-page{padding-bottom:8px}
+.facility-page .card:first-of-type{margin-top:8px}
+.facility-intro{padding:14px 16px;border-radius:17px;background:linear-gradient(120deg,var(--rpg-panel),var(--card));border:1px solid var(--line);margin:8px 0 12px}
+.facility-intro .eyebrow{font-size:10px;letter-spacing:.12em;color:var(--pri);font-weight:850}
+.facility-intro p{font-size:12px;color:var(--muted);margin:4px 0 0}
+.facility-balance{font-size:12px;font-weight:800;color:#c58b22}
+.action-card{border:1px solid var(--line);border-radius:15px;padding:13px;background:var(--cream)}
+.action-card h3{color:var(--ink);margin:0 0 5px}
+.action-card p{font-size:11px;color:var(--muted);margin:0 0 9px}
+.inventory-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.inventory-row:last-child{border:0}
+.inventory-icon{width:38px;height:38px;border-radius:12px;background:var(--rpg-panel);display:grid;place-items:center;font-size:20px;flex:none}
+.inventory-row .grow{font-size:13px;font-weight:700}
+.inventory-row small{display:block;color:var(--muted);font-size:11px;font-weight:400}
+button:focus-visible{outline-offset:2px}
+@media(max-width:520px){
+ dialog{width:100vw;max-width:none;max-height:94dvh;height:auto;margin:auto 0 0;border-radius:20px 20px 0 0}
+ dialog::backdrop{background:rgba(24,18,40,.56)}
+ .dialog-scroll{padding:18px 16px}
+ .dialog-actions{padding-left:16px;padding-right:16px}
+ .settings-grid{grid-template-columns:1fr 1fr}
+ .settings-actions{grid-template-columns:1fr 1fr}
+}
+@media(min-width:761px){
+ .facility-page{max-width:900px;margin:0 auto}
+}
+
 </style>
 </head>
 <body>
@@ -1515,6 +1569,71 @@ function townHTML(){const sub=view.sub;if(sub)return facilityHTML(sub);const map
 const _act=act;act=function(name,a,b){if(name==="commTpl"){const c=S.commissions.find(x=>x.id===a);
  if(c){S.templates.push({title:c.title,type:c.type,diff:c.diff,category:c.category,attr:c.attr,tags:c.tags,days:c.days});
  save();closeDlg();toast("已存成模板")}return}_act(name,a,b)};
+
+/* ============ DAY 2.2: dialogs and settings ============ */
+function openDlg(html){
+ const d=document.getElementById("dlg");
+ d.innerHTML=html;
+ if(!d.open)d.showModal();
+}
+function formDlg(title,fields,onOk,extra){
+ window._formOk=onOk;
+ const body=fields.map(f=>{
+  const id="f_"+f.k, label=esc(f.label||f.k);
+  let control="";
+  if(f.type==="select"){
+   control=`<select id="${id}">${(f.options||[]).map(o=>`<option value="${esc(o)}" ${o===f.val?"selected":""}>${esc(o||"未指定")}</option>`).join("")}</select>`;
+  }else if(f.type==="check"){
+   control=`<label class="check-line"><input type="checkbox" id="${id}" ${f.val?"checked":""} style="width:auto"> ${label}</label>`;
+   return `<div class="form-field">${control}</div>`;
+  }else if(f.type==="area"){
+   control=`<textarea id="${id}" placeholder="${esc(f.ph||"")}">${esc(f.val||"")}</textarea>`;
+  }else{
+   control=`<input type="${f.type||"text"}" id="${id}" value="${esc(f.val??"")}" placeholder="${esc(f.ph||"")}" ${f.min!==undefined?`min="${f.min}"`:""} ${f.max!==undefined?`max="${f.max}"`:""} ${f.step!==undefined?`step="${f.step}"`:""}>`;
+  }
+  return `<div class="form-field"><label for="${id}">${label}</label>${control}${f.hint?`<div class="form-hint">${esc(f.hint)}</div>`:""}</div>`;
+ }).join("");
+ openDlg(`<div class="dialog-scroll"><div class="dialog-head"><div><div class="dialog-kicker">DAY · EDITOR</div><h2>${esc(title)}</h2></div><button class="iconbtn" onclick="closeDlg()" aria-label="關閉">×</button></div>${body}${extra||""}</div><div class="dialog-actions"><button class="grow" onclick="closeDlg()">取消</button><button class="pri grow" onclick="submitForm([${fields.map(f=>"'"+f.k+"'").join(",")}])">儲存</button></div>`);
+}
+function settingsDlg(){
+ const s=S.settings;
+ openDlg(`<div class="dialog-scroll">
+  <div class="dialog-head"><div><div class="dialog-kicker">PLAYER CONTROL</div><h2>設定中心</h2></div><button class="iconbtn" onclick="closeDlg()" aria-label="關閉">×</button></div>
+  <section class="settings-section"><h3>外觀與日程</h3><p class="settings-desc">調整介面外觀，以及每日與每週的計算方式。</p>
+   <label>主題</label><div class="tabs"><button class="${s.theme==="light"?"on":""}" onclick="S.settings.theme='light';save();settingsDlg()">☀ 淺色</button><button class="${s.theme==="dark"?"on":""}" onclick="S.settings.theme='dark';save();settingsDlg()">☾ 深色</button></div>
+   <div class="settings-grid"><div><label for="set_boundary">每日換日時間</label><input type="time" id="set_boundary" value="${s.boundary}"></div><div><label for="set_week">一週起始日</label><select id="set_week"><option value="0" ${s.weekStart===0?"selected":""}>週日</option><option value="1" ${s.weekStart===1?"selected":""}>週一</option></select></div></div>
+  </section>
+  <section class="settings-section"><h3>任務顯示</h3><p class="settings-desc">控制首頁優先事項的數量與到期提醒範圍。</p>
+   <div class="settings-grid"><div><label for="set_count">首頁優先顯示張數</label><input type="number" id="set_count" value="${s.todayCount}" min="1" max="20"></div><div><label for="set_near">提前幾天列為優先</label><input type="number" id="set_near" value="${s.nearDays}" min="0" max="14"></div></div>
+  </section>
+  <section class="settings-section"><h3>生活紀錄目標</h3><div class="settings-grid"><div><label for="set_water">喝水目標（ml）</label><input type="number" id="set_water" value="${s.waterGoal}" min="100" step="100"></div><div><label for="set_sh">睡眠時數目標</label><input type="number" id="set_sh" value="${s.sleepHours}" min="1" max="16" step=".5"></div><div><label for="set_ss">目標入睡</label><input type="time" id="set_ss" value="${s.sleepStart}"></div><div><label for="set_se">目標起床</label><input type="time" id="set_se" value="${s.sleepEnd}"></div></div>
+  </section>
+  <section class="settings-section"><h3>通知管理</h3><p class="settings-desc">只在你需要的項目開啟提醒。</p>
+   <div class="settings-grid">${[["due","委託到期"],["habit","習慣提醒"],["sleep","睡眠紀錄"],["water","喝水進度"],["status","角色狀態"],["dice","可用骰子"],["npc","NPC 委託"]].map(([k,n])=>`<label><input type="checkbox" id="nt_${k}" ${s.notify[k]?"checked":""} style="width:auto"> ${n}</label>`).join("")}</div>
+  </section>
+  <section class="settings-section"><h3>安靜時段</h3><p class="settings-desc">安靜時段只隱藏通知提示，不會刪除通知內容。</p>
+   <label><input type="checkbox" id="set_quietOn" ${s.quietOn?"checked":""} style="width:auto"> 啟用安靜時段</label>
+   <div class="settings-grid"><div><label for="set_qs">開始</label><input type="time" id="set_qs" value="${s.quietStart}"></div><div><label for="set_qe">結束</label><input type="time" id="set_qe" value="${s.quietEnd}"></div></div>
+   <div class="form-hint" id="quietState"></div>
+  </section>
+  <section class="settings-section"><h3>資料備份</h3><p class="settings-desc">建議定期匯出備份；換裝置或清除瀏覽器資料前尤其重要。</p>
+   <div class="settings-actions"><button onclick="act('export')">⇩ 匯出備份</button><button onclick="act('import')">⇧ 匯入備份</button><button onclick="act('replayTut')">重看新手教學</button></div>
+  </section>
+  <section class="settings-section danger-zone"><h3>危險操作</h3><p class="settings-desc">清除資料無法復原，請先匯出備份。</p><button onclick="act('clearData')">清除全部資料…</button></section>
+ </div><div class="dialog-actions"><button class="grow" onclick="closeDlg()">取消</button><button class="pri grow" onclick="saveSettings()">儲存設定</button></div>`);
+ ["set_quietOn","set_qs","set_qe"].forEach(id=>document.getElementById(id).addEventListener("change",quietPreview));
+ quietPreview();
+}
+/* DAY 2.2: facility shell improves orientation without changing game rules. */
+const _facilityHTML22=facilityHTML;
+function facilityHTML(sub){
+ const labels={guild:["公會","每日委託與冒險情報"],shop:["商店街","補給、道具與真實獎勵"],canteen:["食堂","管理飽食、料理與今日加成"],inn:["旅館","休息、住宿與長假"],smith:["鐵匠鋪","裝備、修理與採集工具"],gacha:["抽獎屋","服裝、家具、道具與夥伴"],adv:["冒險地圖","擲骰探索並收集資源"],focus:["專注採集","把專注時間轉成探索收穫"],hunt:["運動打怪","完成活動後領取討伐獎勵"]};
+ const meta=labels[sub]||["冒險設施",""];
+ const content=_facilityHTML22(sub);
+ const intro=`<div class="facility-intro"><div class="eyebrow">ADVENTURE FACILITY</div><b>${meta[0]}</b><p>${meta[1]}</p></div>`;
+ return `<div class="facility-page">${content.replace(/(<div class="topbar">[\s\S]*?<\/div>)/, "$1"+intro)}</div>`;
+}
+
 /* ============ 初始委託（只送一次） ============ */
 function seedStarter(){if(S.starterSeeded)return;S.starterSeeded=true;
  if(S.commissions.length===0){

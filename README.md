@@ -1,20 +1,13 @@
-# DAY · Life RPG
+# DAY · Life RPG — 2.2
 
-DAY is a personal life-management RPG. Daily tasks, habits, calendar events and real-life routines connect to character growth, equipment, companions and the adventure town.
+以生活任務、習慣與冒險養成結合的單頁生活 RPG。
 
-## Day 2.1 redesign
+## 2.2 更新
+- 設定中心重新分區，降低長表單的閱讀負擔。
+- 編輯表單改為一致的欄位與固定操作區，手機上更容易使用。
+- 冒險設施增加清楚的頁面定位與用途說明。
+- 保留既有資料格式、遊戲計算與 localStorage key，避免覆蓋舊存檔。
 
-- Reworked the Today dashboard around daily progress, priority quests, habits, upcoming events and quick actions.
-- Reorganized the quest board with clearer status summaries, filters and views.
-- Refined calendar navigation and event/quest presentation.
-- Added a dedicated today-habits checklist while retaining the historical habit grid.
-- Reorganized the adventure town into clearer destinations and activity shortcuts.
-- Improved responsive layouts for phone and desktop.
-
-## Data compatibility
-
-The existing `localStorage` key (`daylife-v1`) and state structure are retained. Existing saves should remain readable. Export a backup from Settings before replacing a deployed copy.
-
-## Run
-
-Open `index.html` in a modern browser. The app is a standalone front-end page and stores its data locally in the browser.
+## 使用
+直接以瀏覽器開啟 `index.html`。資料儲存在目前瀏覽器的 localStorage。
+請定期透過設定中的「匯出備份」保存資料。
