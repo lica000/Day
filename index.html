@@ -1401,7 +1401,7 @@ function act(name,a,b){const t=today();
  case "repair":{const e=EQUIP.find(x=>x.id===a);
    if(spend(repairCost(e),"修理："+e.name)){delete S.equip.damaged[e.id];save();render();toast("裝備修理完成。")}break}
  case "toolUp":{const lv=S.tools[a]||0;const price=[100,250,500][lv];
-   if(lv>=2&&attrLv("專注")<5){toast("高級工具需專注 Lv.5 才能製作");break}
+   if(lv>=2&&attrLv("專注")<5){toast("高級工具升級需要專注 Lv.5");break}
    const matName=Object.values(S.inv.mat).reduce((s,n)=>s+n,0);
    if(spend(price,"升級工具："+TOOLS[a])){S.tools[a]=lv+1;save();render()}break}
  case "sellMat":{if(S.inv.mat[a]>0){S.inv.mat[a]--;const price=a.includes("★3")?30:a.includes("★2")?10:3;
@@ -2673,37 +2673,5 @@ act=function(action,a,b){
 .smith-item-foot{flex-wrap:wrap;gap:6px}
 </style>
 
-<script id="day-4-5-gameplay-integrity-followup">
-const daySmithLabel45=smithHTML;
-smithHTML=function(){return daySmithLabel45().replace(/>升級 · (\d+) 金幣<\/button>/g,">製作升級 · $1 金幣＋素材</button>")};
-const dayFacilityLabel45=facilityHTML;
-facilityHTML=function(sub){return dayFacilityLabel45(sub).replace(/學習配方 \d+ 金幣/g,"學習配方碎片").replace("可出售換取金幣","打造、製作與料理所需素材；多餘材料可出售")};
-</script>
-
-<script id="day-4-5-tool-recipe-rules">
-const dayActToolRecipe45=act;
-act=function(action,a,b){
- if(action==="toolUp"){
-  const lv=S.tools[a]||0,price=[100,250,500][lv],mat=GATHER[a]&&GATHER[a][Math.min(lv,2)]+" ★"+(lv+1),need=lv===0?2:lv===1?3:4;
-  if(lv>=3){toast("工具已滿級。");return}
-  if(lv===2&&attrLv("專注")<5){toast("高級工具需要專注 Lv.5。");return}
-  if(!mat||dayMatCount(mat)<need){toast("升級材料不足："+mat+" × "+need);return}
-  if(S.coins<price){toast("金幣不足，需要 "+price+" 金幣。");return}
-  if(spend(price,"製作升級："+TOOLS[a])){dayConsumeMats({[mat]:need});S.tools[a]=lv+1;save();render();toast(TOOLS[a]+"升級完成。")}
-  return;
- }
- if(action==="buyRecipe"){
-  const recipe=RECIPES.find(x=>x.name===a);
-  if(!recipe)return;
-  if(recipe.req&&attrLv(recipe.req[0])<recipe.req[1]){toast("需要"+recipe.req[0]+" Lv."+recipe.req[1]);return}
-  const need=a==="豐盛大餐"?2:3;
-  if(dayMatCount("配方碎片")<need){toast("需要配方碎片 × "+need+"，可在冒險地圖取得。");return}
-  dayConsumeMats({"配方碎片":need});
-  if(!S.recipesOwned.includes(a))S.recipesOwned.push(a);
-  save();render();toast("已解鎖配方："+a);return;
- }
- return dayActToolRecipe45(action,a,b);
-};
-</script>
 </body>
 </html>
