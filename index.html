@@ -999,22 +999,33 @@ function huntHTML(){const elite=attrLv("體魄")>=5;
  <div class="row" style="margin-top:10px"><button class="pri grow" onclick="act('hunt','small')">討伐小怪</button>
  <button class="gold grow" onclick="act('hunt','elite')" ${elite?"":"disabled"}>討伐精英怪</button></div></div>`}
 /* ============ 教學 ============ */
-function tutorialHTML(){const step=S.tutorialStep;
+function tutorialHTML(){
+ const step=Math.max(0,Math.min(6,S.tutorialStep));
+ const main=S.mainQuests[0];
+ const firstTask=S.commissions.find(c=>c.mainQuestId===(main&&main.id))||S.commissions[S.commissions.length-1];
  const steps=[
- ["想像未來的樣子","希望自己變成什麼樣的人、過什麼樣的生活？寫幾句話就好，不要求完整。","future","例如：生活有節奏、身體變好的人"],
- ["這一年","為了靠近那個樣子，今年想做到或維持哪些事？主線從這裡來（1–2 條）。","year","主線名稱"],
- ["這半年／這個月","把今年的事推成一個章節。","chapter","章節名稱（例如：這個月）"],
- ["這一週／今天","推成今天就能做的一張委託。","task","委託標題"],
- ["設定獎勵","給自己上架一個真實獎勵並定價，之後用金幣在小攤販兌換。","reward","獎勵名稱"],
- ["換你的冒險者上場","規劃完成。角色教學：接委託 → 完成領金幣 → 食堂吃飯 → 旅館睡覺 → 擲骰冒險。","",""]];
- const[sTitle,sDesc,field,ph]=steps[Math.min(step,5)];
- return `<div style="padding-top:26px"><h1>DAY · 生活冒險</h1>
- <div class="muted" style="text-align:center">玩家教學 ${Math.min(step+1,6)} / 6</div>
- <div class="card" style="margin-top:16px"><h2>${sTitle}</h2><p class="small">${sDesc}</p>
- ${field?`<input type="text" id="tutIn" placeholder="${ph}">`:""}
- ${step===4?`<label>價格（金幣）</label><input type="number" id="tutPrice" value="300" min="1">`:""}
- <div class="row" style="margin-top:14px"><button class="ghost" onclick="act('tutSkip')">跳過教學</button>
- <button class="pri grow" onclick="act('tutNext')">${step>=5?"開始冒險":"下一步"}</button></div></div></div>`}
+  {eyebrow:"YOUR STORY",title:"先想像，你想走向怎樣的生活？",desc:"DAY 不要求你先訂出完美計畫。先寫下一個方向就好；它可以很模糊，也可以隨時改變。",field:"future",ph:"例如：想成為能穩定創作、也照顧好生活的人",hint:"這是你的故事起點，不是必須遵守的規則。"},
+  {eyebrow:"MAIN QUEST",title:"替這段人生寫下主線劇情",desc:"主線是你這一階段最想投入的長期方向。它可以是一個目標、一段旅程，或你想持續經營的生活篇章。",field:"year",ph:"例如：完成自己的第一部畢業作品",hint:"這一步會建立你的主線任務。先寫一條就好，之後還能新增、修改或重新安排。"},
+  {eyebrow:"CHAPTER",title:"把主線分成現在這一章",desc:"章節讓大方向變得比較容易前進。可以用月份、階段，或任何對你有意義的名稱。",field:"chapter",ph:"例如：完成分鏡與主要畫面",hint:"章節不是期限，也不是進度考核；它只是幫你整理故事目前走到哪裡。"},
+  {eyebrow:"SIDE QUEST",title:"從一件小事開始冒險",desc:"把眼前能做的一件事寫成委託。它可以連結主線，也可以只是生活中的小事。",field:"task",ph:"例如：整理桌面 5 分鐘",hint:"不用把所有待辦一次寫完。先有一張委託就足夠。"},
+  {eyebrow:"REWARD",title:"替努力準備一個小獎勵",desc:"你可以把想要的休息、點心或小物放進獎勵清單，完成委託後累積金幣，再決定要不要兌換。",field:"reward",ph:"例如：看一集喜歡的動畫",hint:"獎勵完全由你決定；不設定也沒關係。",price:true},
+  {eyebrow:"HOW TO PLAY",title:"接下來，讓角色陪你一起走",desc:"你已經建立了故事方向與第一張委託。接下來回到任務頁，試著完成一件小事；完成委託會得到金幣與經驗，角色也會慢慢成長。",hint:"其他功能都可以之後再探索。食堂、旅館、裝備和冒險不是每日必做清單，沒空時也可以先放著。",practice:true},
+  {eyebrow:"READY",title:"你的冒險，從這裡開始",desc:"主線可以慢慢寫，章節可以隨時調整，委託也能新增、延期或取消。DAY 是用來協助生活的，不是另一份需要完成的作業。",hint:"想重新看教學時，可以到設定裡選擇「重看新手教學」。",finish:true}
+ ];
+ const data=steps[step];
+ const progress=Array.from({length:7},(_,i)=>`<span class="tut-dot ${i<=step?'is-done':''} ${i===step?'is-current':''}"></span>`).join("");
+ const field=data.field?`<label class="tut-label" for="tutIn">${step===0?"我想成為／過著這樣生活的人…":step===1?"我的主線劇情…":step===2?"這一章叫做…":step===3?"第一張委託…":"我想給自己的獎勵…"}</label>${step===0||step===1?`<textarea id="tutIn" class="tut-input tut-area" rows="3" placeholder="${data.ph}"></textarea>`:`<input id="tutIn" class="tut-input" type="text" placeholder="${data.ph}">`}`:"";
+ return `<main class="tut-shell"><header class="tut-brand"><div class="tut-mark">DAY</div><div><b>生活冒險手冊</b><small>把日子，走成自己的故事</small></div></header>
+ <section class="tut-progress"><div><span>新手引導</span><b>${step+1} <i>/ 7</i></b></div><div class="tut-dots">${progress}</div></section>
+ <article class="tut-card"><div class="tut-eyebrow">${data.eyebrow}</div><h1>${data.title}</h1><p class="tut-desc">${data.desc}</p>
+ ${field}
+ ${data.price?`<label class="tut-label" for="tutPrice">獎勵價格</label><div class="tut-price"><input id="tutPrice" class="tut-input" type="number" value="300" min="1"><span>金幣</span></div>`:""}
+ ${data.practice?`<div class="tut-preview"><span class="tut-preview-icon">✦</span><div><b>${firstTask?esc(firstTask.title):"完成一張委託"}</b><small>前往「任務」頁，找到委託並點擊完成。</small></div></div>`:""}
+ ${data.finish?`<div class="tut-summary"><div><span>你的主線</span><b>${main?esc(main.title):"之後再慢慢寫"}</b></div><div><span>第一張委託</span><b>${firstTask?esc(firstTask.title):"隨時都能新增"}</b></div></div>`:""}
+ <div class="tut-hint"><span>✧</span>${data.hint}</div>
+ <footer class="tut-actions"><button class="tut-skip" onclick="act('tutSkip')">${step===6?"先自由探索":"跳過引導"}</button><button class="pri tut-next" onclick="act('tutNext')">${step===6?"開始冒險":"繼續"}<span>→</span></button></footer>
+ </article><p class="tut-footnote">每一步都可以先留白，之後再回來補上。</p></main>`
+}
 /* ============ 通知 ============ */
 function inQuiet(now){if(!S.settings.quietOn)return false;now=now||new Date();
  const cur=pad(now.getHours())+":"+pad(now.getMinutes());
@@ -1053,6 +1064,7 @@ function submitForm(keys){const vals={};keys.forEach(k=>{const el=document.getEl
 function act(name,a,b){const t=today();
  switch(name){
  case "theme":S.settings.theme=S.settings.theme==="dark"?"light":"dark";save();render();break;
+ case "manual":manualDlg(a||"start");break;
  case "tutSkip":S.tutorialDone=true;S.tutorialStep=7;save();render();break;
  case "tutNext":{const inp=document.getElementById("tutIn");const v=inp?inp.value.trim():"";
    if(S.tutorialStep===0&&v)S.profile.future=v;
@@ -1060,7 +1072,7 @@ function act(name,a,b){const t=today();
    if(S.tutorialStep===2&&v&&S.mainQuests[0])S.mainQuests[0].chapters.push({id:uid(),title:v,state:"進行中",must:[],ref:[]});
    if(S.tutorialStep===3&&v)S.commissions.push(newComm({title:v,mainQuestId:S.mainQuests[0]?S.mainQuests[0].id:""}));
    if(S.tutorialStep===4&&v)S.rewards.push({id:uid(),name:v,price:+document.getElementById("tutPrice").value||300});
-   S.tutorialStep++;if(S.tutorialStep>=6){S.tutorialDone=true;S.tutorialStep=7}
+   S.tutorialStep++;if(S.tutorialStep>=7){S.tutorialDone=true;S.tutorialStep=7}
    save();render();break}
  case "comm":{const c=S.commissions.find(x=>x.id===a);if(c)completeComm(c);break}
  case "commNew":commForm();break;
@@ -1632,6 +1644,23 @@ function formDlg(title,fields,onOk,extra){
  }).join("");
  openDlg(`<div class="dialog-scroll"><div class="dialog-head"><div><div class="dialog-kicker">DAY · EDITOR</div><h2>${esc(title)}</h2></div><button class="iconbtn" onclick="closeDlg()" aria-label="關閉">×</button></div>${body}${extra||""}</div><div class="dialog-actions"><button class="grow" onclick="closeDlg()">取消</button><button class="pri grow" onclick="submitForm([${fields.map(f=>"'"+f.k+"'").join(",")}])">儲存</button></div>`);
 }
+const MANUAL_SECTIONS=[
+ {id:"start",name:"快速開始",icon:"✦",title:"先從今天的一件事開始",body:`<p>DAY 把生活管理和 RPG 成長放在一起：你在現實生活中完成委託，角色就會得到經驗與金幣。</p><ol><li>到「任務」建立一張委託。</li><li>完成後點擊委託左側的完成按鈕。</li><li>領取對應的金幣與經驗，角色會逐漸升級。</li><li>有空再探索習慣、日程與小鎮設施。</li></ol><p class="manual-note">不需要每天把所有功能跑一遍。先用最有幫助的部分就好。</p>`,links:[["前往任務","board"]]},
+ {id:"story",name:"主線與章節",icon:"📜",title:"寫下你自己的主線劇情",body:`<p><b>主線</b>是你這一階段想走向的長期方向。它不一定是單一成果，也可以是一段旅程、一種想培養的生活，或你想完成的作品。</p><p><b>章節</b>是主線目前的階段。你可以依月份、學期、專案階段或自己的方式命名，再把正在做的事情放進這個章節。</p><div class="manual-example"><span>主線範例</span><b>完成自己的第一部動畫作品</b><span>章節範例</span><b>完成主要畫面與背景</b><span>委託範例</span><b>今天整理 3 張分鏡</b></div><ul><li>主線可以新增多條，不必一次寫完。</li><li>章節可以隨進度調整，不是不可更改的期限。</li><li>委託可以連結主線，也可以只是日常小事。</li><li>方向改變時，修改或重新整理主線是正常的。</li></ul>`,links:[["前往主線與任務","board"]]},
+ {id:"quests",name:"委託與獎勵",icon:"⚔",title:"把事情拆成能開始的小任務",body:`<p>委託是 DAY 裡最主要的行動單位。新增時先填標題即可，難度、期限、分類、屬性與子任務都可以視需要補上。</p><ul><li><b>懸賞</b>：一般的一次性任務。</li><li><b>每日／週期</b>：適合重複進行的事情。</li><li><b>計次</b>：需要累積次數的活動。</li><li><b>子任務</b>：把比較大的事情拆成幾個小步驟。</li></ul><p>完成委託會依難度取得金幣與經驗。真實獎勵則可以在小鎮商店街設定與兌換，價格由你決定。</p><p class="manual-note">如果任務不再適合現在的情況，可以編輯、暫停、延期或取消，不需要把它當成失敗。</p>`,links:[["前往任務","board"],["前往小鎮","town"]]},
+ {id:"habits",name:"習慣與日程",icon:"▦",title:"追蹤規律，也保留彈性",body:`<p><b>習慣</b>適合記錄想重複做的事情，可以設定星期與目標；每天的紀錄會累積成歷史。</p><p><b>日程</b>用來放有特定日期或時間的事件，例如約定、課程、截止日。它和委託不同：日程主要是提醒你某件事何時發生。</p><ul><li>習慣沒完成時，可以留白或使用跳過，不必補做所有過去紀錄。</li><li>日程可切換月、週、日或清單檢視。</li><li>首頁會整理今天值得留意的委託與生活資訊。</li></ul>`,links:[["前往習慣","habits"],["前往日程","cal"]]},
+ {id:"character",name:"角色與成長",icon:"♙",title:"角色會隨你的行動成長",body:`<p>角色頁集中顯示等級、經驗、金幣、屬性與裝備等資訊。完成委託和習慣等行動，可以累積成長資源。</p><ul><li><b>經驗與等級</b>：累積經驗提升等級。</li><li><b>屬性</b>：不同生活行動會對應不同能力方向。</li><li><b>金幣</b>：可用於小鎮中的部分服務與物品。</li><li><b>裝備</b>：提供額外效果；裝備狀態與修理可在鐵匠鋪查看。</li><li><b>寵物</b>：可以領養與安排工作，相關狀態在角色／小鎮頁查看。</li></ul><p class="manual-note">角色成長是回饋，不是衡量你今天有沒有價值的分數。</p>`,links:[["查看角色","char"],["前往冒險設施","town"]]},
+ {id:"town",name:"小鎮設施",icon:"⌂",title:"需要時再來小鎮逛逛",body:`<ul><li><b>公會</b>：查看 NPC 委託與相關資訊。</li><li><b>商店街</b>：購買補給，也可管理真實獎勵。</li><li><b>食堂</b>：料理與補充飽食。</li><li><b>旅館</b>：休息、住宿與長假。</li><li><b>鐵匠鋪</b>：查看裝備、修理與升級採集工具。</li><li><b>抽獎屋</b>：使用遊戲資源取得外觀、家具或道具。</li><li><b>冒險地圖</b>：探索並收集材料。</li><li><b>專注採集／運動打怪</b>：將專注或活動紀錄轉成遊戲收穫。</li></ul><p class="manual-note">設施是額外玩法，不是每日待辦。不了解用途時可以先不操作。</p>`,links:[["打開小鎮","town"]]},
+ {id:"rest",name:"休息與長假",icon:"☾",title:"休息也是正常的遊戲方式",body:`<p>DAY 不需要連續登入，也不要求每天清空所有委託。你可以依照真實生活的狀況調整玩法。</p><ul><li>不想做的委託可以暫停、延期或取消。</li><li>習慣可以跳過，不必為了補紀錄而一次做很多事。</li><li>需要暫時離開時，可以到旅館查看長假功能。</li><li>回來後先挑一件目前重要的事，不必一次清完所有逾期項目。</li></ul><p class="manual-note">遊戲是配合生活的工具；生活忙碌時，讓它安靜待著也沒關係。</p>`,links:[["前往旅館","town"]]},
+ {id:"data",name:"資料與常見問題",icon:"⚙",title:"保護你的冒險紀錄",body:`<p>DAY 目前將資料儲存在這個瀏覽器的本機儲存空間。清除網站資料、換瀏覽器或換裝置時，紀錄可能無法自動跟著移動。</p><ul><li>定期到設定中心匯出備份，並把檔案存到安全的位置。</li><li>換裝置時，在新裝置匯入先前的備份。</li><li>匯入前確認選擇的是正確備份檔。</li><li>清除全部資料前務必先匯出；清除後無法復原。</li></ul><h3>常見問題</h3><p><b>我可以之後再寫主線嗎？</b><br>可以。主線與章節都能慢慢補充和修改。</p><p><b>今天沒完成委託會怎樣？</b><br>不會抹去已經取得的獎勵。你可以調整委託或先放著。</p><p><b>一定要玩小鎮和冒險嗎？</b><br>不用。只使用任務、習慣和日程也可以。</p><p><b>資料會自動同步嗎？</b><br>目前不會，請使用匯出／匯入備份。</p>`,links:[["打開設定中心","settings"]]}
+];
+function manualDlg(section){
+ const current=MANUAL_SECTIONS.find(x=>x.id===section)||MANUAL_SECTIONS[0];
+ const menu=MANUAL_SECTIONS.map(x=>`<button class="manual-menu-item ${x.id===current.id?"active":""}" onclick="manualDlg('${x.id}')"><span>${x.icon}</span>${x.name}</button>`).join("");
+ const links=(current.links||[]).map(([label,tab])=>`<button class="sm pri" onclick="closeDlg();${tab==="settings"?"act('settings')":"go('"+tab+"')"}">${label} →</button>`).join("");
+ openDlg(`<div class="dialog-scroll manual-dialog"><div class="dialog-head"><div><div class="dialog-kicker">DAY · ADVENTURER'S GUIDE</div><h2>冒險者手冊</h2></div><button class="iconbtn" onclick="closeDlg()" aria-label="關閉">×</button></div><div class="manual-layout"><nav class="manual-menu">${menu}</nav><article class="manual-content"><div class="manual-section-icon">${current.icon}</div><h2>${current.title}</h2>${current.body}<div class="manual-links">${links}</div><div class="manual-pager">${(()=>{const i=MANUAL_SECTIONS.findIndex(x=>x.id===current.id);const prev=MANUAL_SECTIONS[i-1],next=MANUAL_SECTIONS[i+1];return `${prev?`<button onclick="manualDlg('${prev.id}')">← ${prev.name}</button>`:"<span></span>"}${next?`<button onclick="manualDlg('${next.id}')">${next.name} →</button>`:"<span></span>"}`})()}</div></article></div></div><div class="dialog-actions"><button class="grow" onclick="closeDlg()">關閉手冊</button></div>`);
+}
+
 function settingsDlg(){
  const s=S.settings;
  openDlg(`<div class="dialog-scroll">
@@ -1654,7 +1683,7 @@ function settingsDlg(){
    <div class="form-hint" id="quietState"></div>
   </section>
   <section class="settings-section"><h3>資料備份</h3><p class="settings-desc">建議定期匯出備份；換裝置或清除瀏覽器資料前尤其重要。</p>
-   <div class="settings-actions"><button onclick="act('export')">⇩ 匯出備份</button><button onclick="act('import')">⇧ 匯入備份</button><button onclick="act('replayTut')">重看新手教學</button></div>
+   <div class="settings-actions"><button onclick="act('manual')">📖 冒險者手冊</button><button onclick="act('export')">⇩ 匯出備份</button><button onclick="act('import')">⇧ 匯入備份</button><button onclick="act('replayTut')">重看新手教學</button></div>
   </section>
   <section class="settings-section danger-zone"><h3>危險操作</h3><p class="settings-desc">清除資料無法復原，請先匯出備份。</p><button onclick="act('clearData')">清除全部資料…</button></section>
  </div><div class="dialog-actions"><button class="grow" onclick="closeDlg()">取消</button><button class="pri grow" onclick="saveSettings()">儲存設定</button></div>`);
@@ -1919,6 +1948,18 @@ function petsHTML(){
 .smith-requirement{font-size:10px;color:var(--muted)}.smith-locked{color:var(--red)}
 .smith-tools{display:grid;gap:8px}.smith-tool-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.smith-tool-row:last-child{border:0}
 @media(max-width:520px){.smith-equip-list{grid-template-columns:1fr}.smith-summary{gap:6px}.smith-stat{padding:9px}.smith-stat b{font-size:16px}.smith-item-desc{min-height:0}}
+
+/* DAY 2.9 — onboarding */
+.tut-shell{width:min(calc(100% - 28px),620px);margin:0 auto;padding:30px 0 48px;min-height:100dvh;display:flex;flex-direction:column;color:var(--ink)}
+.tut-brand{display:flex;align-items:center;gap:11px;margin:0 2px 34px}.tut-mark{width:42px;height:42px;border-radius:14px;background:var(--pri);color:white;display:grid;place-items:center;font-weight:900;letter-spacing:.04em}.tut-brand b,.tut-brand small{display:block}.tut-brand b{font-size:15px}.tut-brand small{font-size:11px;color:var(--muted);margin-top:3px}
+.tut-progress{display:flex;align-items:center;justify-content:space-between;margin:0 3px 12px;color:var(--muted);font-size:12px}.tut-progress b{color:var(--ink);font-size:13px;margin-left:8px}.tut-progress i{font-style:normal;color:var(--muted);font-weight:500}.tut-dots{display:flex;gap:5px}.tut-dot{width:18px;height:4px;border-radius:8px;background:var(--line)}.tut-dot.is-done{background:var(--pri)}.tut-dot.is-current{width:28px}
+.tut-card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(20px,5vw,34px);box-shadow:var(--shadow)}.tut-eyebrow{font-size:10px;font-weight:850;letter-spacing:.16em;color:var(--pri);margin-bottom:13px}.tut-card h1{font-size:clamp(23px,5vw,30px);line-height:1.35;letter-spacing:-.025em;margin:0 0 12px}.tut-desc{font-size:14px;line-height:1.85;color:var(--muted);margin:0 0 24px}.tut-label{display:block;font-size:12px;font-weight:750;margin:0 0 8px}.tut-input{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:13px 14px;font:inherit;font-size:14px;outline:none}.tut-input:focus{border-color:var(--pri);box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 14%,transparent)}.tut-area{resize:vertical;min-height:88px;line-height:1.6}.tut-price{display:flex;align-items:center;gap:10px}.tut-price .tut-input{flex:1}.tut-price span{font-size:12px;color:var(--muted)}.tut-hint{display:flex;gap:9px;align-items:flex-start;margin-top:18px;padding:12px 13px;background:var(--bg);border-radius:12px;color:var(--muted);font-size:11px;line-height:1.7}.tut-hint span{color:var(--pri);font-size:14px}.tut-actions{display:flex;align-items:center;gap:12px;margin-top:26px}.tut-skip{border:0;background:transparent;color:var(--muted);font-size:12px;padding:11px 4px}.tut-next{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;min-height:46px;border-radius:12px;font-weight:750}.tut-next span{font-size:17px}.tut-preview{display:flex;gap:12px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:14px;margin-top:8px}.tut-preview-icon{width:36px;height:36px;border-radius:11px;background:var(--bg);display:grid;place-items:center;color:var(--pri);font-size:19px;flex:none}.tut-preview b,.tut-preview small{display:block}.tut-preview b{font-size:13px}.tut-preview small{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.5}.tut-summary{display:grid;gap:8px}.tut-summary>div{display:grid;gap:4px;padding:12px 14px;border:1px solid var(--line);border-radius:12px}.tut-summary span{font-size:10px;color:var(--muted)}.tut-summary b{font-size:13px}.tut-footnote{text-align:center;color:var(--muted);font-size:11px;margin:16px 0 0}
+@media(max-width:520px){.tut-shell{width:calc(100% - 24px);padding-top:22px}.tut-brand{margin-bottom:26px}.tut-card{border-radius:18px}.tut-actions{gap:10px}.tut-skip{white-space:nowrap}}
+
+/* DAY 3.0 — Adventurer's Guide */
+.manual-dialog{max-height:min(78vh,760px)}.manual-layout{display:grid;grid-template-columns:160px minmax(0,1fr);gap:18px;align-items:start}.manual-menu{display:grid;gap:5px;position:sticky;top:0}.manual-menu-item{display:flex;align-items:center;gap:9px;text-align:left;padding:10px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--ink);font-size:12px}.manual-menu-item span{width:20px;text-align:center}.manual-menu-item.active{background:var(--soft);border-color:var(--line);color:var(--pri);font-weight:750}.manual-content{min-width:0;padding:2px 2px 8px}.manual-section-icon{width:42px;height:42px;border-radius:13px;background:var(--soft);display:grid;place-items:center;font-size:20px;margin-bottom:12px}.manual-content h2{font-size:21px;margin:0 0 12px}.manual-content h3{font-size:14px;margin:20px 0 8px}.manual-content p,.manual-content li{font-size:12px;line-height:1.85;color:var(--muted)}.manual-content p{margin:9px 0}.manual-content b{color:var(--ink)}.manual-content ol,.manual-content ul{padding-left:20px}.manual-content li{padding:2px 0}.manual-note{padding:11px 13px;background:var(--soft);border-radius:10px}.manual-example{display:grid;gap:5px;padding:13px;border:1px solid var(--line);border-radius:12px;margin:12px 0}.manual-example span{font-size:10px;color:var(--muted);margin-top:5px}.manual-example b{font-size:12px}.manual-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.manual-pager{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:13px;margin-top:20px}.manual-pager button{border:0;background:transparent;color:var(--pri);font-size:11px;padding:7px 0}
+@media(max-width:600px){.manual-layout{grid-template-columns:1fr;gap:13px}.manual-menu{position:static;display:flex;overflow-x:auto;padding-bottom:5px;scrollbar-width:thin}.manual-menu-item{white-space:nowrap;flex:none;padding:8px 10px}.manual-content h2{font-size:19px}.manual-dialog{max-height:78vh}}
+
 </style>
 <script id="day27-smith-ui">
 function smithHTML(){
