@@ -361,6 +361,99 @@ button:focus-visible{outline-offset:2px}
  .task-reward .coin,.task-reward .xp{font-size:10px}
 }
 
+
+/* ============ DAY 3.0 — calm paper / bulletin-board redesign ============ */
+:root{
+ --bg:#f1efe7;--card:#fffdf7;--ink:#343b32;--muted:#7c8275;
+ --pri:#607b61;--pri2:#82977a;--line:#dedfd3;--gold:#d7a84b;
+ --red:#c97868;--blue:#7196a3;--green:#739879;--cream:#f5f1e5;
+ --shadow:0 3px 12px rgba(54,65,48,.07);--rpg-panel:#e9eddf;
+}
+body.dark{
+ --bg:#202820;--card:#2b352d;--ink:#edf0e8;--muted:#adb7a8;
+ --pri:#9ab18f;--pri2:#b5c6a9;--line:#455346;--cream:#354034;
+ --shadow:0 5px 18px rgba(0,0,0,.22);--rpg-panel:#354234;
+}
+body{background:var(--bg);letter-spacing:0}
+#app{max-width:1120px}
+.card{background:var(--card);border-color:var(--line);border-radius:15px;box-shadow:var(--shadow)}
+button{border-radius:10px}
+button.pri{background:var(--pri);border-color:var(--pri);box-shadow:none}
+button.pri:hover{filter:brightness(1.06)}
+button.gold{background:var(--gold);border-color:var(--gold);box-shadow:none}
+.tabs{background:var(--cream);border-color:var(--line)}
+.tabs button.on{background:var(--pri);box-shadow:none}
+.pill.on{background:var(--pri);border-color:var(--pri)}
+#nav{background:color-mix(in srgb,var(--card) 95%,transparent);border-color:var(--line);box-shadow:0 8px 28px rgba(42,52,39,.13)}
+#nav button.on{color:var(--pri);background:var(--rpg-panel)}
+.hero{background:linear-gradient(135deg,#dce8d8 0%,#f0efdf 58%,#f4e8d5 100%);border-color:#d5ddce}
+body.dark .hero{background:linear-gradient(135deg,#354638 0%,#303b32 58%,#494033 100%);border-color:var(--line)}
+.bubble{color:#343b32}
+body.dark .bubble{background:#354034;color:var(--ink);border-color:var(--line)}
+.lvbox{color:#343b32}
+body.dark .lvbox{background:rgba(32,40,32,.88);color:var(--ink)}
+.bar>i{background:var(--pri)}
+.segs i.on{background:var(--c,var(--pri))}
+.diff{background:#e9e4d6;color:#665b3e}
+.diff.S{background:#f4dfdc;color:#a94e43}.diff.A{background:#f5e7d3;color:#a56b2c}
+.diff.B{background:#f2edcf;color:#8b782b}.diff.D{background:#e0ebdf;color:#47734f}
+.town .tlabel{box-shadow:0 2px 6px rgba(50,55,40,.14)}
+.page-intro .eyebrow{color:var(--pri)}
+.event-time{color:var(--pri)}
+.facility-intro{background:linear-gradient(120deg,var(--rpg-panel),var(--card))}
+.dashboard-hero{background:linear-gradient(125deg,#e1e9d9,#f7f4e8 58%,#f3e8d7)}
+body.dark .dashboard-hero{background:linear-gradient(125deg,#354638,#2b352d 58%,#403c30)}
+.dashboard-avatar{background:rgba(255,255,255,.45)}
+.task-card{background:transparent;border:0;box-shadow:none;padding:4px 0}
+.task{
+ position:relative;isolation:isolate;
+ border:1px solid #dedbcf;border-left:4px solid var(--pri2);
+ border-radius:5px 12px 12px 5px;
+ background:linear-gradient(105deg,#fffef9,#fbf9f0);
+ box-shadow:0 2px 5px rgba(57,61,45,.06),0 1px 0 rgba(255,255,255,.8) inset;
+ margin:9px 3px;padding:13px 12px 13px 15px;
+}
+.task:before{
+ content:"";position:absolute;z-index:2;top:7px;left:8px;width:7px;height:7px;
+ border-radius:50%;background:#c58c69;border:1px solid rgba(120,75,45,.2);
+ box-shadow:0 1px 2px rgba(0,0,0,.15);
+}
+body.dark .task{background:linear-gradient(105deg,#303b32,#2b352d);border-color:var(--line);border-left-color:var(--pri2);box-shadow:0 2px 7px rgba(0,0,0,.15)}
+body.dark .task:before{background:#c99b72}
+.task:has(.chk.done){border-left-color:var(--green);background:color-mix(in srgb,var(--green) 7%,var(--card))}
+.task-title{font-size:14px}
+.task-chip{border-radius:5px;background:var(--cream)}
+.task-edit{border:1px solid transparent}
+.task-edit:hover{border-color:var(--line);background:var(--cream)}
+.board-summary .metric{background:var(--card)}
+.board-quadrants{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+.quadrant-card{min-width:0;margin:0;padding:13px 12px;background:var(--card)}
+.quadrant-card .task{grid-template-columns:30px minmax(0,1fr) 30px;gap:7px;padding:11px 8px 11px 12px}
+.quadrant-card .task-main{grid-column:2;grid-row:1}
+.quadrant-card .task .chk{grid-column:1;grid-row:1;width:27px;height:27px;min-width:27px}
+.quadrant-card .task-edit{grid-column:3;grid-row:1}
+.quadrant-card .task-reward{grid-column:2/4;grid-row:2;flex-direction:row;justify-content:flex-start;align-items:center;gap:9px}
+.quadrant-card .task-meta{gap:4px}
+.quadrant-card .task-chip{font-size:9px}
+.task-empty{border:1px dashed var(--line);border-radius:9px;background:var(--cream)}
+.metric{background:var(--cream)}
+input,select,textarea{border-color:var(--line)}
+input:focus,select:focus,textarea:focus{border-color:var(--pri)}
+dialog{border-color:var(--line)}
+@media(max-width:680px){
+ .board-quadrants{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .quadrant-card{padding:10px 8px}
+ .quadrant-card h2{font-size:13px}
+ .quadrant-card .task{grid-template-columns:27px minmax(0,1fr) 27px;gap:5px;padding:10px 6px 10px 10px}
+ .quadrant-card .task .chk{width:24px;height:24px;min-width:24px}
+ .quadrant-card .task-title{font-size:12px}
+ .quadrant-card .task-chip{font-size:9px;padding:1px 5px}
+ .quadrant-card .task-reward{font-size:9px;gap:6px;flex-wrap:wrap}
+}
+@media(max-width:380px){
+ .board-quadrants{grid-template-columns:1fr}
+}
+
 </style>
 </head>
 <body>
@@ -1591,7 +1684,7 @@ function boardHTML(){
  if(view.boardView==='屬性')list.sort((a,b)=>(a.attr||'').localeCompare(b.attr||''));
  const overdue=list.filter(c=>c.due&&c.due<today()&&c.type!=='每日').length,urgent=list.filter(c=>c.urgent).length;
  const paused=S.commissions.filter(c=>c.status==='paused');
- const body=view.boardView==='四象限'?['重要且緊急','重要不緊急','緊急不重要','不重要不緊急'].map((q,i)=>{const a=list.filter(c=>((c.important?0:2)+(c.urgent?0:1))===i);return `<section class="card"><div class="section-head"><h2>${q}</h2><span class="muted">${a.length} 項</span></div>${a.length?a.map(taskRow).join(''):'<div class="task-empty">這裡目前是空的</div>'}</section>`}).join(''):`<section class="card task-card">${list.length?list.map(taskRow).join(''):'<div class="task-empty"><b>沒有符合條件的任務</b>換個分類，或新增一張委託。</div>'}</section>`;
+ const body=view.boardView==='四象限'?'<div class="board-quadrants">'+['重要且緊急','重要不緊急','緊急不重要','不重要不緊急'].map((q,i)=>{const a=list.filter(c=>((c.important?0:2)+(c.urgent?0:1))===i);return `<section class="card quadrant-card"><div class="section-head"><h2>${q}</h2><span class="muted">${a.length} 項</span></div>${a.length?a.map(taskRow).join(''):'<div class="task-empty">這裡目前是空的</div>'}</section>`}).join('')+'</div>':`<section class="card task-card">${list.length?list.map(taskRow).join(''):'<div class="task-empty"><b>沒有符合條件的任務</b>換個分類，或新增一張委託。</div>'}</section>`;
  return topbar('任務',`<button class="iconbtn" onclick="act('commNew')" aria-label="新增任務">＋</button>`)+`<div class="page-intro"><div><div class="eyebrow">QUEST BOARD</div><h1>任務清單</h1></div><div class="date">${S.commissions.filter(c=>c.status==='active').length} 張進行中</div></div><div class="board-summary"><div class="metric"><div class="metric-top">全部任務</div><strong>${S.commissions.filter(c=>c.status==='active').length}</strong></div><div class="metric"><div class="metric-top">逾期</div><strong style="color:${overdue?'var(--red)':'var(--ink)'}">${overdue}</strong></div><div class="metric"><div class="metric-top">緊急</div><strong>${urgent}</strong></div></div><div class="filter-label">依類型／分類篩選</div><div class="tabs">${filters.map(f=>`<button class="${view.boardFilter===f?'on':''}" onclick="view.boardFilter='${esc(f)}';render()">${esc(f)}</button>`).join('')}</div><div class="filter-label">顯示方式</div><div class="tabs">${[['盒子','列表檢視'],['四象限','四象限'],['屬性','依屬性排序'],['到期日','依期限排序']].map(([v,n])=>`<button class="${view.boardView===v?'on':''}" onclick="view.boardView='${v}';render()">${n}</button>`).join('')}<button onclick="act('templates')">模板</button><button onclick="act('categories')">分類</button></div>${body}${paused.length?`<details class="card"><summary>已暫停的委託（${paused.length}）</summary>${paused.map(taskRow).join('')}</details>`:''}<button class="pri" style="width:100%;padding:13px" onclick="act('commNew')">＋ 新增任務</button>`;
 }
 function calHTML(){
