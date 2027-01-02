@@ -1753,7 +1753,7 @@ function charHTML(){const lp=levelProg(S.exp);
  if(sub==="ach")return topbar("成就圖鑑")+nav+achHTML();
  if(sub==="bag")return topbar("冒險背包")+nav+bagHTML();
  const eqSlots=[["武器","⚔"],["鞋","🥾"],["背包","🎒"],["飾品","💎"],["廚具","🍳"]];
- const attrColors=["#d77b82","#6c9dd8","#a17bd6","#d6a34f","#62a987"];
+ const attrColors=["#b97972","#718da4","#879b83","#b99458","#78969a"];
  const petCount=S.pets.length;
  return topbar("角色")+nav+
  `<section class="character-banner">
@@ -1808,9 +1808,9 @@ function charHTML(){const lp=levelProg(S.exp);
  </div>
  <div class="card">
   <div class="character-section-title"><h2>冒險者房間</h2><button class="sm" onclick="go('town')">前往城鎮 ›</button></div>
-  <div style="background:linear-gradient(180deg,#e8ddf4,#cdb9a2);border:1px solid rgba(110,85,130,.2);border-radius:16px;padding:12px;display:flex;align-items:flex-end;gap:10px;min-height:112px;overflow:hidden">
+  <div class="character-room-scene">
    ${charSVG(86)}${S.pets.filter(p=>p.atHome!==false).slice(0,4).map(p=>petSVG(p.species,46)).join("")}
-   <span style="color:#51445f;font-size:12px;margin-left:auto">${S.furniture.length?"家具："+S.furniture.map(esc).join("、"):"房間還沒有家具"}</span>
+   <span class="character-room-furniture">${S.furniture.length?"家具："+S.furniture.map(esc).join("、"):"房間還沒有家具"}</span>
   </div>
   <button style="margin-top:10px" onclick="go('town','gacha')">探索裝飾與收藏</button>
  </div>`;
@@ -2487,5 +2487,49 @@ body.dark .character-banner .character-xp .bar{background:#4b4b40}
 body.dark .character-banner .character-xp .bar>i{background:linear-gradient(90deg,#a58d5b,#d1b578)}
 
 </style>
+
+<style id="day-4-3-cohesive-fix">
+/* DAY 4.3 — fix contrast and remove leftover purple accents */
+.character-banner{
+  color:#343a3c!important;
+  box-shadow:0 3px 12px rgba(65,53,31,.07)!important;
+}
+.character-banner:before,.character-banner:after{content:none!important;display:none!important}
+.character-banner .character-name{color:#30383a!important}
+.character-banner .character-meta{color:#706b60!important}
+.character-banner .character-xp .row{color:#625d52!important}
+.character-banner .character-xp .row span{color:#625d52!important}
+.character-banner .character-xp>div:last-child{color:#777064!important}
+.character-banner .character-xp .bar{background:#ded7c8!important}
+.character-banner .character-xp .bar>i{background:linear-gradient(90deg,#9a865e,#c5a76c)!important}
+.character-banner .character-layout>div:last-child .row>span{
+  color:#66583f!important;background:#eee5d3!important;border:1px solid #d8c8a8!important;
+}
+.character-banner .character-layout>div:last-child .row>button{
+  color:#455b6b!important;background:#fffefa!important;border:1px solid #d8dfe1!important;
+}
+.character-avatar svg{filter:drop-shadow(0 3px 3px rgba(50,45,35,.12))!important}
+.char-avatar{background:#f1eee6!important}
+.character-room-scene{
+  background:linear-gradient(180deg,#f1ead9 0%,#e8dfcb 100%)!important;
+  border:1px solid #d5c6a6!important;border-radius:12px!important;
+  padding:12px;display:flex;align-items:flex-end;gap:10px;min-height:112px;overflow:hidden;
+}
+.character-room-furniture{color:#665b48!important;font-size:12px;margin-left:auto}
+.character-room-scene svg{filter:drop-shadow(0 2px 2px rgba(65,53,31,.10))}
+.character-banner .character-xp .bar,
+.character-banner .character-xp .bar>i{border-radius:3px!important}
+body.dark .character-banner{color:#ece9df!important}
+body.dark .character-banner .character-name{color:#f0eadc!important}
+body.dark .character-banner .character-meta,
+body.dark .character-banner .character-xp .row,
+body.dark .character-banner .character-xp .row span,
+body.dark .character-banner .character-xp>div:last-child{color:#c9c1b1!important}
+body.dark .character-banner .character-layout>div:last-child .row>span{color:#eadbbd!important;background:#403a2e!important;border-color:#66583e!important}
+body.dark .character-banner .character-layout>div:last-child .row>button{color:#e3e8e8!important;background:#343b3d!important;border-color:#596164!important}
+body.dark .character-room-scene{background:linear-gradient(180deg,#34342d,#2b3030)!important;border-color:#62563e!important}
+body.dark .character-room-furniture{color:#d0c5ae!important}
+</style>
+
 </body>
 </html>
