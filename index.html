@@ -1721,8 +1721,11 @@ function hunt(kind){let sets=0;MOVES.forEach((m,i)=>{sets+=+document.getElementB
  const mat=(elite?"精英戰利品":"小怪戰利品")+" ★"+(elite?2:1);
  S.inv.mat[mat]=(S.inv.mat[mat]||0)+(ratio>=1?1+Math.floor(dragon/10):1);
  let equipMsg="";
- if(Math.random()<(elite?.03:.01)*expRate()){const pool=EQUIP.filter(e=>!S.equip.owned.includes(e.id));
-   if(pool.length){const e=pool[Math.floor(Math.random()*pool.length)];S.equip.owned.push(e.id);equipMsg="，掉落裝備："+e.name}}
+ if(Math.random()<(elite?.03:.01)*expRate()){
+   const fragment=elite?"裝備圖紙":"裝備碎片";
+   S.inv.mat[fragment]=(S.inv.mat[fragment]||0)+1;
+   equipMsg="，取得"+fragment+" ×1";
+ }
  const g=gain(coins,elite?25:12,"打怪討伐","體魄");S.stats.hunts++;
  save();render();
  toast("討伐"+(ratio>=1?"成功":"完成 "+Math.round(ratio*100)+"%")+"！+"+coins+" 金幣 +"+g.exp+" 經驗，"+mat+equipMsg+"，精力 +1")}
@@ -2669,5 +2672,12 @@ act=function(action,a,b){
 .day-craft-cost{display:block;flex-basis:100%;font-size:10px;color:var(--muted);margin:5px 0;white-space:normal}
 .smith-item-foot{flex-wrap:wrap;gap:6px}
 </style>
+
+<script id="day-4-5-gameplay-integrity-followup">
+const daySmithLabel45=smithHTML;
+smithHTML=function(){return daySmithLabel45().replace(/>升級 · (\d+) 金幣<\/button>/g,">製作升級 · $1 金幣＋素材</button>")};
+const dayFacilityLabel45=facilityHTML;
+facilityHTML=function(sub){return dayFacilityLabel45(sub).replace(/學習配方 \d+ 金幣/g,"學習配方碎片").replace("可出售換取金幣","打造、製作與料理所需素材；多餘材料可出售")};
+</script>
 </body>
 </html>
