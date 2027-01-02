@@ -1,0 +1,3 @@
+GitHub write-permission diagnostic.
+Created on an isolated test branch; this file is not part of the published main branch.
+Date: 2027-01-02
