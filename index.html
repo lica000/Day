@@ -425,7 +425,7 @@ function defaultState(){return{
  innDates:{},innReserved:"",longLeave:null,lastSettled:"",summaries:[],buff:"",buffDate:""
 }}
 let S;
-try{S=JSON.parse(localStorage.getItem(LS_KEY))||defaultState()}catch(e){S=defaultState()}
+try{S=JSON.parse(localStorage.getItem(LS_KEY))||defaultState()}catch(e){try{localStorage.setItem(LS_KEY+"-corrupt-backup",localStorage.getItem(LS_KEY)||"")}catch(_){}S=defaultState()}
 if(!S.v)S=defaultState();
 function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(S))}catch(e){toast("儲存失敗：空間不足")}}
 /* ============ 日期 ============ */
@@ -452,14 +452,14 @@ function expRate(){return .5+.1*energyOf()}
 function innToday(){return !!S.innDates[today()]}
 function gainsPaused(){return innToday()||!!S.longLeave}
 function ledger(kind,coins,exp,note){S.ledger.unshift({id:uid(),t:Date.now(),date:today(),kind,coins,exp,note});if(S.ledger.length>800)S.ledger.length=800}
-function gain(coins,exp,note,attr,opts){opts=opts||{};
+function gain(coins,exp,note,attr,opts){opts=opts||{};if(!isFinite(coins))coins=0;if(!isFinite(exp))exp=0;
  if(gainsPaused()&&!opts.force){return{coins:0,exp:0,paused:true}}
  let e=Math.round(exp*expRate()*(S.buff==="exp"&&S.buffDate===today()?1.1:1));
  S.coins+=coins;S.exp=Math.max(0,S.exp+e);
  if(attr&&ATTRS.includes(attr))S.attrExp[attr]=(S.attrExp[attr]||0)+e;
  const r=dayRec();r.gained=1;if(coins>0)r.coinsIn+=coins;
  ledger(note,coins,e,note);checkAch();return{coins,exp:e}}
-function spend(coins,note){if(S.coins<coins){toast("金幣不足（需要 "+coins+"）");return false}
+function spend(coins,note){if(!isFinite(coins)||coins<0)return false;if(S.coins<coins){toast("金幣不足（需要 "+coins+"）");return false}
  S.coins-=coins;dayRec().coinsOut+=coins;ledger(note,-coins,0,note);return true}
 function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(()=>t.style.display="none",3200)}
 function checkAch(){ACH.forEach(([id,name,fn])=>{if(!S.achGot.includes(id)&&fn(S)){S.achGot.push(id);toast("成就解鎖："+name)}})}
@@ -857,7 +857,7 @@ function ensureNpc(){const t=today();if(S.npc.date===t)return;S.npc.date=t;
  ["shop","完成 3 張委託","comm",3,30],["guide","清理 1 張逾期委託","overdue",1,35],["cook","喝水達標","water",1,15]];
  S.npc.list=pool.sort(()=>Math.random()-.5).slice(0,3).map(([npc,title,kind,target,coins])=>({id:uid(),npc,title,kind,target,coins,done:false}));
  save()}
-function facilityHTML(sub){ensureNpc();
+function facilityHTMLBase(sub){ensureNpc();
  if(sub==="guild")return facHead("公會")+npcCard("guide")+
   `<div class="card"><h2>NPC 委託（每日刷新）</h2>${S.npc.list.map(q=>{const npc=NPCS.find(n=>n.id===q.npc);
    return `<div class="kv"><span>${esc(q.title)} <span class="muted">— ${npc.name}</span></span>
@@ -1144,8 +1144,9 @@ function act(name,a,b){const t=today();
      const cost=i<2?10:i<4?50:250;return `<div class="kv"><span>${item}</span><button class="sm" onclick="act('fragBuy','${item}',${cost})" ${(st.frag||0)>=cost?"":"disabled"}>${cost} 碎片</button></div>`}).join("")}
     <div class="row" style="margin-top:12px"><button class="grow" onclick="closeDlg()">關閉</button></div>`);break}
  case "fragBuy":{const pool=view.gachaPool;S.gacha[pool].frag-=b;grantGachaItem(pool,a);save();closeDlg();render();toast("兌換成功："+a);break}
- case "petAdopt":{if(!spend(300,"領養寵物："+a))break;
+ case "petAdopt":{if(S.coins<300){toast("金幣不足（需要 300）");break}
    formDlg("給寵物取名字",[{k:"name",label:"名字",val:a}],v=>{
+     if(!spend(300,"領養寵物："+a))return;
      S.pets.push({id:uid(),species:a,name:v.name||a,satiety:8,affection:30,state:"resting",workProgress:0,worked:{},atHome:true});
      S.inv.dry+=3;save();checkAch();render();toast("領養成功，附贈 3 份乾糧")});break}
  case "petWork":{const p=S.pets.find(x=>x.id===a);if(!p)break;
@@ -1659,7 +1660,7 @@ function settingsDlg(){
  quietPreview();
 }
 /* DAY 2.2: facility shell improves orientation without changing game rules. */
-const _facilityHTML22=facilityHTML;
+const _facilityHTML22=facilityHTMLBase;
 function facilityHTML(sub){
  const labels={guild:["公會","每日委託與冒險情報"],shop:["商店街","補給、道具與真實獎勵"],canteen:["食堂","管理飽食、料理與今日加成"],inn:["旅館","休息、住宿與長假"],smith:["鐵匠鋪","裝備、修理與採集工具"],gacha:["抽獎屋","服裝、家具、道具與夥伴"],adv:["冒險地圖","擲骰探索並收集資源"],focus:["專注採集","把專注時間轉成探索收穫"],hunt:["運動打怪","完成活動後領取討伐獎勵"]};
  const meta=labels[sub]||["冒險設施",""];
